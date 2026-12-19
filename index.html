@@ -71,6 +71,38 @@
       pointer-events: none;
     }
 
+
+    .session-badge-wrap {
+      display: inline-block;
+      padding: 2.5px;
+      border-radius: 9999px;
+      background: linear-gradient(120deg, #00C6FF 0%, #FFF3BD 35%, #D4AF37 55%, #00C6FF 100%);
+      background-size: 240% 240%;
+      animation: goldBorderSheen 4s ease infinite;
+      box-shadow: 0 0 14px rgba(0, 152, 235, 0.45), 0 0 22px rgba(245, 220, 137, 0.35);
+    }
+    .session-badge-inner {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #001F5C 0%, #0057B8 60%, #0088E8 100%);
+      color: #FFF3BD;
+      border-radius: 9999px;
+      padding: 0.45rem 1.75rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 6px rgba(255, 243, 189, 0.45);
+    }
+    .session-badge-inner::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      animation: refBannerShimmer 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
     .bot-float-ring {
       animation: goldenAuraPulse 3.2s ease-in-out infinite;
     }
@@ -576,14 +608,20 @@
     tick(); setInterval(tick, 1000);
   }
 
+  function cleanDisplayText(s) {
+    return String(s || '').replace(/\s*&\s*/g, ' và ');
+  }
+
   function renderPublicLessons() {
     var grid = document.getElementById('publicLessonsGrid');
     if (!lessonsData.length) return;
     grid.innerHTML = lessonsData.map(function (ls) {
-      return '<div class="rounded-2xl border border-sky-200 p-6 shadow-sm hover:shadow-md transition bg-[#F7FBFF]">' +
-        '<div class="inline-block ocean-panel text-[#F5DC89] text-xs font-extrabold px-3 py-1 rounded-full mb-3">BUỔI ' + ls.buoi + (ls.ngay ? ' • ' + ls.ngay : '') + '</div>' +
-        '<h3 class="text-lg font-extrabold text-[#00338D] mb-2">' + escHtml(ls.tieuDe) + '</h3>' +
-        '<p class="text-sm text-slate-600 leading-relaxed">' + escHtml(ls.tomTat) + '</p></div>';
+      return '<div class="rounded-2xl border border-sky-200 p-6 shadow-sm hover:shadow-lg transition bg-[#F7FBFF] flex flex-col">' +
+        '<div class="flex justify-center mb-4">' +
+          '<div class="session-badge-wrap"><div class="session-badge-inner">BUỔI ' + escHtml(ls.buoi) + '</div></div>' +
+        '</div>' +
+        '<h3 class="text-lg font-extrabold text-[#00338D] text-center mb-2">' + escHtml(cleanDisplayText(ls.tieuDe)) + '</h3>' +
+        '<p class="text-sm text-slate-600 leading-relaxed text-center">' + escHtml(cleanDisplayText(ls.tomTat)) + '</p></div>';
     }).join('');
   }
 
@@ -1067,7 +1105,7 @@
           '<div class="font-extrabold text-[#00338D]">Buổi ' + ls.buoi + ': ' + escHtml(ls.tieuDe) + '</div>' +
           (ls.taiLieuUrl ? '<a href="' + escHtml(ls.taiLieuUrl) + '" target="_blank" rel="noopener noreferrer" class="bg-[#0057B8] text-white text-xs font-bold px-3.5 py-1.5 rounded-full">Tải tài liệu</a>' : '<span class="text-xs text-slate-400">Chưa có tài liệu</span>') +
         '</div>' +
-        '<p class="text-xs sm:text-sm text-slate-600 mb-3">' + escHtml(ls.tomTat) + '</p>' +
+        '<p class="text-xs sm:text-sm text-slate-600 mb-3">' + escHtml(cleanDisplayText(ls.tomTat)) + '</p>' +
         (embed ? '<div class="aspect-video rounded-xl overflow-hidden border border-sky-200 bg-black"><iframe src="' + embed + '" class="w-full h-full" frameborder="0" allowfullscreen></iframe></div>' : '<div class="text-xs italic text-slate-500">Video xem lại buổi học sẽ hiển thị tại đây sau khi Giảng viên cập nhật.</div>') +
       '</div>';
     }).join('');
