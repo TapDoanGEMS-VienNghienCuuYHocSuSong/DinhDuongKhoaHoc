@@ -860,10 +860,18 @@
       showPopup('Thiếu thông tin', 'Vui lòng điền đầy đủ Họ và tên, Số điện thoại, Email (@gmail.com) và Tỉnh/Thành phố.');
       return;
     }
-    if (roleVal === 'Sứ giả' && !suGiaCode) {
-      suGiaInput.focus();
-      showPopup('Thiếu Mã Sứ giả', 'Khi chọn vai trò <strong>Sứ giả</strong>, bạn vui lòng nhập chính xác <strong>Mã Sứ giả</strong> của mình để hệ thống đồng bộ.');
-      return;
+    if (roleVal === 'Sứ giả') {
+      var inviterCode = document.getElementById('maNguoiMoi').value.trim().toUpperCase();
+      var isFromAmb = inviterCode && (/(DS|TSGEMS|TS)$/i.test(inviterCode) || ambassadors.some(function (a) { return a.maGoc === inviterCode; }));
+      if (!isFromAmb) {
+        showPopup('Yêu cầu link mời của Đại sứ', 'Vai trò <strong>Sứ giả</strong> bắt buộc phải đăng ký trực tiếp từ <strong>link mời của Đại sứ</strong> để hệ thống xác thực và liên kết về đúng Nhóm Tổng Đại Sứ.');
+        return;
+      }
+      if (!suGiaCode) {
+        suGiaInput.focus();
+        showPopup('Thiếu Mã Sứ giả', 'Khi chọn vai trò <strong>Sứ giả</strong>, bạn vui lòng nhập chính xác <strong>Mã Sứ giả</strong> của mình (ví dụ: 0301SG) để hệ thống đồng bộ.');
+        return;
+      }
     }
     if (!isValidGmail(email)) {
       emailFmtErr.classList.remove('hidden'); emailInput.classList.add('border-red-600');
@@ -1341,6 +1349,15 @@
         updateAuthUI();
         hubSection.scrollIntoView({ behavior: 'smooth' });
         showPopup('Đăng nhập thành công!', 'Chào mừng <strong>' + escHtml(data.fullName) + '</strong> quay trở lại không gian học tập Dinh Dưỡng Khoa Học!');
+      } else if (data.status === 'need_update') {
+        loginModal.classList.add('hidden');
+        var updUrl = data.updateUrl || (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.ambassadorUpdateUrl) || 'https://tapdoangems-viennghiencuuyhocsusong.github.io/YEP/DaiSu/';
+        showPopup(
+          'Cần cập nhật hồ sơ Đại sứ gốc',
+          (data.message || 'Thông tin Đại sứ chưa được cập nhật hoặc chưa khớp với hệ thống gốc.') +
+          '<br><br><span class="text-xs text-slate-600">Vui lòng nhấn nút bên dưới để cập nhật lại thông tin chuẩn mới nhất, sau đó quay lại đăng nhập.</span>',
+          [{ label: 'Cập nhật thông tin Đại sứ', href: updUrl, cls: 'btn-ocean-3d text-white text-sm font-bold px-6 py-2.5 rounded-full shadow' }]
+        );
       } else { errEl.textContent = data.message || 'Thông tin đăng nhập chưa chính xác.'; errEl.classList.remove('hidden'); }
     } catch (err) { errEl.textContent = 'Không thể kết nối máy chủ.'; errEl.classList.remove('hidden'); }
     finally { btn.disabled = false; btn.textContent = 'Đăng nhập'; }
