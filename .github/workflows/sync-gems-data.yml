@@ -1,0 +1,34 @@
+name: Sync GEMS LIMES Public Snapshot
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch live public snapshot
+        env:
+          GEMS_API_URL: ${{ secrets.GEMS_DDKH_API_URL }}
+        run: |
+          if [ -z "$GEMS_API_URL" ]; then
+            echo "GEMS_DDKH_API_URL secret is not set. Skipping."
+            exit 0
+          fi
+          curl -fsSL "${GEMS_API_URL}?action=publicData&_t=$(date +%s)" -o data/public_snapshot.json
+
+      - name: Commit updated snapshot
+        run: |
+          git config user.name "gems-sync-bot"
+          git config user.email "actions@github.com"
+          git add data/public_snapshot.json
+          git diff --cached --quiet || git commit -m "chore: sync public snapshot"
+          git push
