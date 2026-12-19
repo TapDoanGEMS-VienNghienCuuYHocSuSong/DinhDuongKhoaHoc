@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đang chuyển hướng - Viện Nghiên Cứu Y Học Sự Sống (LIMES)</title>
+</head>
+<body>
+<script>
+(function () {
+  var pathname = window.location.pathname || "/";
+  var search = window.location.search || "";
+  var hash = window.location.hash || "";
+  var pattern = /(\d{2}GEMS)\/(\d{4}[A-Z]{2})(?:\/ref=([^/?#]*))?/i;
+  var match = pathname.match(pattern);
+  if (match) {
+    var group = match[1].toUpperCase();
+    var ambCode = match[2].toUpperCase();
+    var refVal = match[3] ? decodeURIComponent(match[3]) : "";
+    var basePath = pathname.slice(0, match.index);
+    if (!basePath.endsWith("/")) basePath += "/";
+    var params = new URLSearchParams(search);
+    params.set("group", group);
+    params.set("amb", ambCode);
+    if (refVal) params.set("ref", refVal);
+    var targetUrl = window.location.origin + basePath + "?" + params.toString() + hash;
+    window.location.replace(targetUrl);
+  } else {
+    var fallbackBase = pathname.split("/").slice(0, 2).join("/") + "/";
+    window.location.replace(window.location.origin + fallbackBase);
+  }
+})();
+</script>
+</body>
+</html>
