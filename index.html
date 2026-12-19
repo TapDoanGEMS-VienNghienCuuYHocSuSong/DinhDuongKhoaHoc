@@ -11,6 +11,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="./config.js"></script>
   <style>
+    h1, h2, h3 { text-wrap: balance; }
+    p { text-wrap: pretty; }
     body { font-family: 'Be Vietnam Pro', 'Segoe UI', Roboto, sans-serif; color: #002366; background-color: #FFFFFF; }
     .btn-ocean-3d {
       background: linear-gradient(180deg, #0098EB 0%, #0057B8 58%, #003580 100%);
@@ -148,13 +150,17 @@
       <div class="bg-white rounded-3xl shadow-lg border border-sky-200 p-5 sm:p-7">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-100 pb-4 mb-5">
           <div class="flex items-center gap-3">
-            <img id="hubMyAvatar" src="./assets/logo_vien_limes_goc.png" alt="Avatar" class="w-12 h-12 rounded-full object-cover border-2 border-[#D4AF37] shadow">
+            <button type="button" id="hubAvatarBtn" title="Nhấn để thay đổi ảnh đại diện và cài đặt tài khoản" class="relative group shrink-0">
+              <img id="hubMyAvatar" src="./assets/logo_vien_limes_goc.png" alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-[#D4AF37] shadow group-hover:brightness-90 transition">
+              <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-[#0057B8] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow whitespace-nowrap">Đổi ảnh</span>
+            </button>
             <div>
               <div class="text-xs font-bold uppercase text-[#0077CC]">KHÔNG GIAN HỌC TẬP - CỘNG ĐỒNG</div>
               <h2 id="hubMemberTitle" class="text-lg sm:text-xl font-extrabold text-[#00338D]">Xin chào Học viên</h2>
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button type="button" id="openAccountSettingsBtn" class="bg-[#EAF5FF] text-[#0057B8] border border-[#0094E8] text-xs font-bold px-4 py-2 rounded-full hover:bg-sky-100">Cài đặt tài khoản</button>
             <a id="hubZaloBtn" href="https://zalo.me/g/desl4ddvaueuohxr3y9q" target="_blank" rel="noopener noreferrer"
               class="bg-[#0068FF] text-white text-xs font-bold px-4 py-2 rounded-full hover:opacity-90">Vào nhóm Zalo lớp</a>
             <button type="button" id="hubLogoutBtn" class="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-4 py-2 rounded-full">Đăng xuất</button>
@@ -354,11 +360,11 @@
 
   <!-- Registration Form Section -->
   <section id="dang-ky" class="py-16 bg-white border-t border-sky-100">
-    <div class="max-w-xl mx-auto px-4">
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-center text-[#00338D] mb-2">ĐĂNG KÝ THAM GIA CHƯƠNG TRÌNH</h2>
+    <div class="max-w-2xl mx-auto px-4">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-center text-[#00338D] mb-2 leading-snug">ĐĂNG KÝ THAM GIA CHƯƠNG TRÌNH</h2>
       <p class="text-center text-sm text-slate-600 mb-8">Điền thông tin chính xác để nhận mã vé tham dự, vào nhóm Zalo lớp học và tham gia cộng đồng học tập.</p>
 
-      <form id="regForm" novalidate class="bg-[#F7FBFF] border-2 border-[#0057B8]/20 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+      <form id="regForm" novalidate class="max-w-xl mx-auto bg-[#F7FBFF] border-2 border-[#0057B8]/20 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
         <div class="relative">
           <label for="fullName" class="block text-sm font-bold text-[#00338D] mb-1.5">Họ và tên <span class="text-red-600">*</span></label>
           <input type="text" id="fullName" name="fullName" autocomplete="off" required placeholder="Nhập họ và tên của bạn"
@@ -472,7 +478,7 @@
         <button type="button" class="bot-quick bg-[#EAF5FF] text-[#0057B8] text-[11px] font-bold px-2.5 py-1 rounded-full">Lịch học</button>
         <button type="button" class="bot-quick bg-[#EAF5FF] text-[#0057B8] text-[11px] font-bold px-2.5 py-1 rounded-full">Tài liệu</button>
         <button type="button" class="bot-quick bg-[#EAF5FF] text-[#0057B8] text-[11px] font-bold px-2.5 py-1 rounded-full">Nhóm Zalo</button>
-        <a id="botTelegramDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden bg-[#229ED9] text-white text-[11px] font-bold px-2.5 py-1 rounded-full">Mở Telegram Bot</a>
+        
       </div>
       <form id="botForm" class="p-2.5 bg-white border-t border-sky-100 flex gap-2">
         <input type="text" id="botInput" placeholder="Nhập câu hỏi của bạn..." class="flex-1 rounded-full border border-sky-200 px-3.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#0057B8]">
@@ -491,6 +497,62 @@
       <h3 id="popupTitle" class="text-xl font-extrabold text-[#00338D] mb-3">Thông báo</h3>
       <div id="popupBody" class="text-sm text-slate-700 leading-relaxed mb-6"></div>
       <div id="popupActions" class="flex flex-wrap justify-center gap-3"></div>
+    </div>
+  </div>
+
+
+  <!-- Student Account Settings Modal -->
+  <div id="accountSettingsModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center bg-black/60 p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-2 border-[#0094E8] max-h-[90vh] overflow-y-auto">
+      <h3 class="text-xl font-extrabold text-center text-[#00338D] mb-1">CÀI ĐẶT TÀI KHOẢN HỌC VIÊN</h3>
+      <p class="text-xs text-center text-slate-500 mb-5">Cập nhật ảnh đại diện cá nhân và thông tin học viên của bạn</p>
+
+      <div class="flex flex-col items-center mb-5">
+        <img id="settingsAvatarPreview" src="./assets/logo_vien_limes_goc.png" alt="Avatar cá nhân"
+          class="w-24 h-24 rounded-full object-cover border-4 border-[#D4AF37] shadow-md mb-3">
+        <label class="btn-ocean-3d text-white text-xs font-bold px-5 py-2 rounded-full cursor-pointer">
+          Tải ảnh Avatar cá nhân
+          <input type="file" id="settingsAvatarInput" accept="image/*" class="hidden">
+        </label>
+        <span class="text-[11px] text-slate-500 mt-1.5">Thay thế ảnh mặc định bằng ảnh chân dung của bạn</span>
+      </div>
+
+      <form id="accountSettingsForm" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#00338D] mb-1">Mã học viên</label>
+            <input type="text" id="setCode" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-sm font-bold text-[#0057B8]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#00338D] mb-1">Vai trò tham gia</label>
+            <select id="setRole" class="w-full rounded-xl border border-sky-200 bg-white px-3.5 py-2 text-sm">
+              <option value="Đại sứ">Đại sứ</option>
+              <option value="Sứ giả">Sứ giả</option>
+              <option value="Cộng sự">Cộng sự</option>
+              <option value="Học viên Level 1">Học viên Level 1</option>
+              <option value="Học viên Level 2">Học viên Level 2</option>
+              <option value="Học viên Level 3">Học viên Level 3</option>
+              <option value="Nhân duyên muốn tìm hiểu khoa học">Nhân duyên muốn tìm hiểu khoa học</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#00338D] mb-1">Họ và tên</label>
+          <input type="text" id="setFullName" required class="w-full rounded-xl border border-sky-200 px-3.5 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#00338D] mb-1">Tỉnh / Thành phố</label>
+          <input type="text" id="setProvince" class="w-full rounded-xl border border-sky-200 px-3.5 py-2 text-sm" placeholder="Ví dụ: TP. Hồ Chí Minh">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#00338D] mb-1">Châm ngôn học tập</label>
+          <input type="text" id="setMotto" class="w-full rounded-xl border border-sky-200 px-3.5 py-2 text-sm" placeholder="Chia sẻ mục tiêu sống khỏe của bạn...">
+        </div>
+        <div class="flex justify-center gap-3 pt-3">
+          <button type="submit" id="saveAccountBtn" class="btn-ocean-3d text-white text-sm font-bold px-7 py-2.5 rounded-full">Lưu thay đổi</button>
+          <button type="button" id="closeAccountSettingsBtn" class="bg-slate-200 text-slate-800 text-sm font-bold px-6 py-2.5 rounded-full">Đóng</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -689,10 +751,7 @@
     if (!isLive && window.__GEMS_LIVE_DATA_LOADED) return;
     if (isLive) window.__GEMS_LIVE_DATA_LOADED = true;
     if (data.zaloGroupUrl) { zaloGroupUrl = data.zaloGroupUrl; document.getElementById('hubZaloBtn').href = zaloGroupUrl; }
-    if (data.telegramBotUrl) {
-      var tgLink = document.getElementById('botTelegramDirectLink');
-      tgLink.href = data.telegramBotUrl; tgLink.classList.remove('hidden');
-    }
+
     if (Array.isArray(data.lessons) && data.lessons.length) { lessonsData = data.lessons; renderPublicLessons(); }
     if (Array.isArray(data.faq)) faqData = data.faq;
     if (Array.isArray(data.ambassadors)) ambassadors = data.ambassadors;
@@ -1296,25 +1355,148 @@
     botMessages.appendChild(d);
     botMessages.scrollTop = botMessages.scrollHeight;
   }
-  function answerBotQuery(qRaw) {
-    appendBotMsg(qRaw, true);
+  function localBotFallback(qRaw) {
     var q = removeVietnameseTones(qRaw);
     if (q.indexOf('tai lieu') >= 0 || q.indexOf('video') >= 0) {
       if (lessonsData.length) {
-        var lines = lessonsData.map(function (ls) { return '• Buổi ' + ls.buoi + ': ' + ls.tieuDe + (ls.taiLieuUrl ? (' (' + ls.taiLieuUrl + ')') : ''); });
-        appendBotMsg('Tài liệu khóa học chính thức:\n' + lines.join('\n') + '\n\nHãy Đăng nhập để xem trực tiếp Video YouTube và làm bài ôn tập.', false);
-        return;
+        var lines = lessonsData.map(function (ls) { return '• Buổi ' + ls.buoi + ': ' + cleanDisplayText(ls.tieuDe) + (ls.taiLieuUrl ? (' (' + ls.taiLieuUrl + ')') : ''); });
+        return 'Tài liệu khóa học chính thức:\n' + lines.join('\n') + '\n\nHãy Đăng nhập để xem trực tiếp Video YouTube và làm bài ôn tập.';
       }
     }
     for (var i = 0; i < faqData.length; i++) {
       var kws = String(faqData[i].tuKhoa || '').split(',');
       for (var j = 0; j < kws.length; j++) {
         var kw = removeVietnameseTones(kws[j]);
-        if (kw && q.indexOf(kw) >= 0) { appendBotMsg(faqData[i].traLoi, false); return; }
+        if (kw && q.indexOf(kw) >= 0) return faqData[i].traLoi;
       }
     }
-    appendBotMsg('Bạn có thể hỏi về: Lịch học, Tài liệu, Nhóm Zalo hoặc Giảng viên. Nhấn Đăng nhập để mở Bảng Thi Đua và kho tài liệu nhé!', false);
+    return 'Bạn có thể hỏi về: Lịch học, Tài liệu, Nhóm Zalo, Giảng viên hoặc kiến thức Dinh Dưỡng Khoa Học nhé!';
   }
+
+  async function answerBotQuery(qRaw) {
+    appendBotMsg(qRaw, true);
+    var apiUrl = window.GEMS_YEP_API_URL || '';
+    if (!apiUrl || apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') >= 0) {
+      appendBotMsg(localBotFallback(qRaw), false);
+      return;
+    }
+    var typingEl = document.createElement('div');
+    typingEl.className = 'mr-auto max-w-[90%] bg-white border border-sky-200 text-slate-500 italic rounded-2xl px-3 py-2';
+    typingEl.textContent = 'Trợ Lý Dinh Dưỡng đang tra cứu tài liệu...';
+    botMessages.appendChild(typingEl);
+    botMessages.scrollTop = botMessages.scrollHeight;
+    try {
+      var res = await fetch(apiUrl, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'askBot', question: qRaw, memberName: loggedInMember ? loggedInMember.fullName : '' })
+      });
+      var d = await res.json();
+      typingEl.remove();
+      if (d && d.status === 'success' && d.answer) {
+        appendBotMsg(d.answer, false);
+      } else {
+        appendBotMsg(localBotFallback(qRaw), false);
+      }
+    } catch (err) {
+      typingEl.remove();
+      appendBotMsg(localBotFallback(qRaw), false);
+    }
+  }
+
+  // Account Settings Modal Logic
+  var accModal = document.getElementById('accountSettingsModal');
+  var pendingSettingsAvatar = '';
+
+  function openAccountSettings() {
+    if (!loggedInMember) return;
+    pendingSettingsAvatar = '';
+    var me = communityMembers.find(function (m) { return m.code === loggedInMember.code; });
+    var curAv = (me && me.avatarUrl) || document.getElementById('hubMyAvatar').src || './assets/logo_vien_limes_goc.png';
+    document.getElementById('settingsAvatarPreview').src = curAv;
+    document.getElementById('setCode').value = loggedInMember.code;
+    document.getElementById('setFullName').value = (me && me.fullName) || loggedInMember.fullName || '';
+    document.getElementById('setProvince').value = (me && me.province) || loggedInMember.province || '';
+    document.getElementById('setMotto').value = (me && me.motto) || '';
+    var roleSel = document.getElementById('setRole');
+    var curRole = (me && me.role) || loggedInMember.role || 'Học viên Level 1';
+    for (var i = 0; i < roleSel.options.length; i++) {
+      if (roleSel.options[i].value === curRole) { roleSel.selectedIndex = i; break; }
+    }
+    accModal.classList.remove('hidden');
+  }
+
+  document.getElementById('openAccountSettingsBtn').addEventListener('click', openAccountSettings);
+  document.getElementById('hubAvatarBtn').addEventListener('click', openAccountSettings);
+  document.getElementById('closeAccountSettingsBtn').addEventListener('click', function () { accModal.classList.add('hidden'); });
+
+  document.getElementById('settingsAvatarInput').addEventListener('change', function (ev) {
+    var file = ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var canvas = document.createElement('canvas');
+        var size = 360;
+        canvas.width = size; canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        var minDim = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - minDim) / 2, (img.height - minDim) / 2, minDim, minDim, 0, 0, size, size);
+        pendingSettingsAvatar = canvas.toDataURL('image/jpeg', 0.82);
+        document.getElementById('settingsAvatarPreview').src = pendingSettingsAvatar;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    ev.target.value = '';
+  });
+
+  document.getElementById('accountSettingsForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!loggedInMember) return;
+    var newName = document.getElementById('setFullName').value.trim();
+    var newProv = document.getElementById('setProvince').value.trim();
+    var newRole = document.getElementById('setRole').value;
+    var newMotto = document.getElementById('setMotto').value.trim();
+    if (!newName) return;
+    var btn = document.getElementById('saveAccountBtn');
+    btn.disabled = true; btn.textContent = 'Đang lưu...';
+    try {
+      var res = await fetch(window.GEMS_YEP_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'updateProfile',
+          code: loggedInMember.code,
+          fullName: newName,
+          province: newProv,
+          role: newRole,
+          motto: newMotto,
+          avatarBase64: pendingSettingsAvatar
+        })
+      });
+      var d = await res.json();
+      if (d.status === 'success') {
+        loggedInMember.fullName = newName;
+        loggedInMember.province = newProv;
+        loggedInMember.role = newRole;
+        sessionStorage.setItem('gems_ddkh_member', JSON.stringify(loggedInMember));
+        document.getElementById('hubMemberTitle').textContent = newName + ' (' + loggedInMember.code + ')';
+        if (pendingSettingsAvatar) {
+          document.getElementById('hubMyAvatar').src = pendingSettingsAvatar;
+          document.getElementById('myProfileAvatar').src = pendingSettingsAvatar;
+        }
+        accModal.classList.add('hidden');
+        showPopup('Cập nhật tài khoản thành công!', 'Ảnh đại diện và thông tin học viên của bạn đã được đồng bộ lên hệ thống.');
+        loadCommunityData();
+      } else {
+        showPopup('Thông báo', d.message || 'Không thể lưu thông tin lúc này.');
+      }
+    } catch (err) {
+      showPopup('Lỗi kết nối', 'Không thể kết nối máy chủ.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Lưu thay đổi';
+    }
+  });
   document.getElementById('toggleBotBtn').addEventListener('click', function () {
     botPanel.classList.toggle('hidden');
     if (!botMessages.children.length) appendBotMsg('Xin chào! Tôi là Trợ Lý Dinh Dưỡng. Bạn cần hỗ trợ thông tin lịch học, nhóm Zalo hay tài liệu nào?', false);
@@ -1330,10 +1512,7 @@
   document.querySelectorAll('.bot-quick').forEach(function (b) { b.addEventListener('click', function () { answerBotQuery(b.textContent); }); });
 
   try { var saved = sessionStorage.getItem('gems_ddkh_member'); if (saved) loggedInMember = JSON.parse(saved); } catch (e) {}
-  if (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.telegramBotUrl) {
-    var tgInit = document.getElementById('botTelegramDirectLink');
-    if (tgInit) { tgInit.href = window.GEMS_APP_CONFIG.telegramBotUrl; tgInit.classList.remove('hidden'); }
-  }
+
   startCountdown();
   initReferralTracking();
   updateAuthUI();
