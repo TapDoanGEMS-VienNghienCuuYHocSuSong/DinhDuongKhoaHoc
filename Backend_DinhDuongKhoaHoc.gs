@@ -1,10 +1,14 @@
 /**
- * BACKEND GOOGLE APPS SCRIPT - CHUONG TRINH DINH DUONG KHOA HOC (LIMES - GEMS)
- * Dong bo truc tiep voi Master Data Dai Su Goc (Single Source of Truth)
+ * BACKEND GOOGLE APPS SCRIPT v2.0 - CHUONG TRINH DINH DUONG KHOA HOC (LIMES - GEMS)
+ * - Dong bo Master Data Dai Su Goc (Single Source of Truth)
+ * - Tu dong doc anh banner, avatar giang vien, logo vien tu thu muc Drive du an
+ * - Ho tro dang nhap xac thuc 3 yeu to (Ma so + So dien thoai + Ho va ten) cho ca Dai Su & Hoc Vien da dang ky
+ * - Ho tro chuoi moi da tang (Dai su -> Khach moi da dang ky -> Nhan duyen tiep theo)
  */
 
 var MASTER_AMB_SHEET_ID = '1rfIixzXblB0ymQTxMtnUUJtQZg2dA5DES_rSsods8pM';
-var MASTER_AMB_SHEET_NAME = ''; // De trong de tu dong lay sheet dau tien
+var MASTER_AMB_SHEET_NAME = '';
+var PROJECT_FOLDER_ID = '17at1sv7DepxiVmaaDZr-G6xClqHVC5jH';
 var REG_SHEET_NAME = 'DangKy_DinhDuongKhoaHoc';
 var PROGRAM_CODE = 'DDKH2027';
 
@@ -30,109 +34,227 @@ function doPost(e) {
   try {
     lock.waitLock(15000);
     var payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
-    var sheet = getOrCreateRegSheet_();
-    var rows = sheet.getDataRange().getValues();
-    var headers = rows.length > 0 ? rows[0] : [];
+    var action = String(payload.action || 'register').trim();
 
-    var fullName = String(payload.fullName || '').trim();
-    var phoneNorm = normalizePhone_(payload.phone || '');
-    var emailNorm = String(payload.email || '').trim().toLowerCase();
-    var province = String(payload.province || '').trim();
-    var role = String(payload.role || 'Học viên').trim();
-    var maGoc = String(payload.maGoc || '').trim().toUpperCase();
-    var maNhomTong = String(payload.maNhomTong || '').trim().toUpperCase();
-    var maNguoiMoi = String(payload.maNguoiMoi || '').trim().toUpperCase();
-    var tenNguoiMoi = String(payload.tenNguoiMoi || '').trim();
-    var chuoiRef = String(payload.chuoiRef || '').trim();
-
-    if (!fullName || !phoneNorm || !emailNorm) {
-      return jsonOutput_({ status: 'error', message: 'Vui lòng điền đầy đủ Họ tên, Số điện thoại và Email.' });
+    if (action === 'loginMember') {
+      return jsonOutput_(verifyMemberLogin_(payload));
     }
 
-    // Kiem tra trung lap So dien thoai & Email
-    var phoneDup = false;
-    var emailDup = false;
-    var existingCode = '';
-    for (var i = 1; i < rows.length; i++) {
-      var rPhone = normalizePhone_(rows[i][3]);
-      var rEmail = String(rows[i][4] || '').trim().toLowerCase();
-      if (rPhone && rPhone === phoneNorm) {
-        phoneDup = true;
-        existingCode = existingCode || String(rows[i][1] || '');
-      }
-      if (rEmail && rEmail === emailNorm) {
-        emailDup = true;
-        existingCode = existingCode || String(rows[i][1] || '');
-      }
-    }
-
-    if (phoneDup || emailDup) {
-      var field = (phoneDup && emailDup) ? 'both' : (phoneDup ? 'phone' : 'email');
-      return jsonOutput_({
-        status: 'duplicate',
-        field: field,
-        existingCode: existingCode,
-        message: 'Tài khoản đã tồn tại!'
-      });
-    }
-
-    // Tra cuu Master Dai Su neu chua co Ma_Goc nhung trung SĐT/Email
-    var masterList = getMasterAmbassadors_();
-    if (!maGoc) {
-      for (var m = 0; m < masterList.length; m++) {
-        if ((masterList[m].phoneNorm && masterList[m].phoneNorm === phoneNorm) ||
-            (masterList[m].emailNorm && masterList[m].emailNorm === emailNorm)) {
-          maGoc = masterList[m].maGoc;
-          maNhomTong = maNhomTong || masterList[m].maNhomTong;
-          break;
-        }
-      }
-    }
-
-    // Tra cuu Ten_Nguoi_Moi tu Master neu co Ma_Nguoi_Moi
-    if (maNguoiMoi && !tenNguoiMoi) {
-      for (var k = 0; k < masterList.length; k++) {
-        if (masterList[k].maGoc === maNguoiMoi) {
-          tenNguoiMoi = masterList[k].fullName;
-          if (!maNhomTong) maNhomTong = masterList[k].maNhomTong;
-          break;
-        }
-      }
-    }
-
-    var ticketCode = 'DDKH-' + Utilities.formatString('%04d', rows.length);
-    var nowStr = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HH:mm:ss');
-
-    sheet.appendRow([
-      nowStr,
-      ticketCode,
-      fullName,
-      "'" + phoneNorm,
-      emailNorm,
-      province,
-      role,
-      maGoc,
-      maNhomTong,
-      maNguoiMoi,
-      tenNguoiMoi,
-      chuoiRef,
-      sha256Hex_(phoneNorm),
-      sha256Hex_(emailNorm)
-    ]);
-
-    return jsonOutput_({
-      status: 'success',
-      ticketCode: ticketCode,
-      maGoc: maGoc,
-      maNhomTong: maNhomTong,
-      tenNguoiMoi: tenNguoiMoi,
-      message: 'Đăng ký thành công!'
-    });
+    return jsonOutput_(handleRegistration_(payload));
   } catch (err) {
     return jsonOutput_({ status: 'error', message: err.message });
   } finally {
     lock.releaseLock();
   }
+}
+
+function handleRegistration_(payload) {
+  var sheet = getOrCreateRegSheet_();
+  var rows = sheet.getDataRange().getValues();
+
+  var fullName = String(payload.fullName || '').trim();
+  var phoneNorm = normalizePhone_(payload.phone || '');
+  var emailNorm = String(payload.email || '').trim().toLowerCase();
+  var province = String(payload.province || '').trim();
+  var role = String(payload.role || 'Học viên').trim();
+  var maGoc = String(payload.maGoc || '').trim().toUpperCase();
+  var maNhomTong = String(payload.maNhomTong || '').trim().toUpperCase();
+  var maNguoiMoi = String(payload.maNguoiMoi || '').trim().toUpperCase();
+  var tenNguoiMoi = String(payload.tenNguoiMoi || '').trim();
+  var chuoiRef = String(payload.chuoiRef || '').trim();
+
+  if (!fullName || !phoneNorm || !emailNorm) {
+    return { status: 'error', message: 'Vui lòng điền đầy đủ Họ và tên, Số điện thoại và Email.' };
+  }
+
+  var phoneDup = false;
+  var emailDup = false;
+  var existingCode = '';
+  for (var i = 1; i < rows.length; i++) {
+    var rPhone = normalizePhone_(rows[i][3]);
+    var rEmail = String(rows[i][4] || '').trim().toLowerCase();
+    if (rPhone && rPhone === phoneNorm) {
+      phoneDup = true;
+      existingCode = existingCode || String(rows[i][1] || '');
+    }
+    if (rEmail && rEmail === emailNorm) {
+      emailDup = true;
+      existingCode = existingCode || String(rows[i][1] || '');
+    }
+  }
+
+  if (phoneDup || emailDup) {
+    var field = (phoneDup && emailDup) ? 'both' : (phoneDup ? 'phone' : 'email');
+    return {
+      status: 'duplicate',
+      field: field,
+      existingCode: existingCode,
+      message: 'Tài khoản đã tồn tại!'
+    };
+  }
+
+  var masterList = getMasterAmbassadors_();
+  if (!maGoc) {
+    for (var m = 0; m < masterList.length; m++) {
+      if ((masterList[m].phoneNorm && masterList[m].phoneNorm === phoneNorm) ||
+          (masterList[m].emailNorm && masterList[m].emailNorm === emailNorm)) {
+        maGoc = masterList[m].maGoc;
+        maNhomTong = maNhomTong || masterList[m].maNhomTong;
+        break;
+      }
+    }
+  }
+
+  // Tra cuu Ten_Nguoi_Moi tu Master Dai Su hoac tu danh sach Hoc Vien da dang ky
+  if (maNguoiMoi && !tenNguoiMoi) {
+    for (var k = 0; k < masterList.length; k++) {
+      if (masterList[k].maGoc === maNguoiMoi) {
+        tenNguoiMoi = masterList[k].fullName;
+        if (!maNhomTong) maNhomTong = masterList[k].maNhomTong;
+        break;
+      }
+    }
+  }
+  if (maNguoiMoi && !tenNguoiMoi) {
+    for (var r = 1; r < rows.length; r++) {
+      var regTicket = String(rows[r][1] || '').trim().toUpperCase();
+      var regMaGoc = String(rows[r][7] || '').trim().toUpperCase();
+      if (regTicket === maNguoiMoi || (regMaGoc && regMaGoc === maNguoiMoi)) {
+        tenNguoiMoi = String(rows[r][2] || '').trim();
+        if (!maNhomTong && rows[r][8]) maNhomTong = String(rows[r][8]).trim().toUpperCase();
+        break;
+      }
+    }
+  }
+
+  var ticketCode = 'DDKH-' + Utilities.formatString('%04d', rows.length);
+  var nowStr = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HH:mm:ss');
+
+  sheet.appendRow([
+    nowStr,
+    ticketCode,
+    fullName,
+    "'" + phoneNorm,
+    emailNorm,
+    province,
+    role,
+    maGoc,
+    maNhomTong,
+    maNguoiMoi,
+    tenNguoiMoi,
+    chuoiRef,
+    sha256Hex_(phoneNorm),
+    sha256Hex_(emailNorm)
+  ]);
+
+  return {
+    status: 'success',
+    ticketCode: ticketCode,
+    maGoc: maGoc,
+    maNhomTong: maNhomTong,
+    tenNguoiMoi: tenNguoiMoi,
+    message: 'Đăng ký thành công!'
+  };
+}
+
+/**
+ * Xac thuc dang nhap 3 yeu to: Ma so (Ma Dai Su hoac Ma Ve) + So dien thoai + Ho va ten
+ */
+function verifyMemberLogin_(payload) {
+  var inputCode = String(payload.code || '').trim().toUpperCase();
+  var inputPhone = normalizePhone_(payload.phone || '');
+  var inputNameNorm = normalizeName_(payload.fullName || '');
+
+  if (!inputCode || !inputPhone || !inputNameNorm) {
+    return { status: 'error', message: 'Vui lòng nhập đầy đủ Mã số, Số điện thoại và Họ và tên.' };
+  }
+
+  var sheet = getOrCreateRegSheet_();
+  var rows = sheet.getDataRange().getValues();
+
+  // 1. Kiem tra trong danh sach Master Dai Su Goc
+  var masterList = getMasterAmbassadors_();
+  for (var i = 0; i < masterList.length; i++) {
+    var amb = masterList[i];
+    if (amb.maGoc === inputCode &&
+        amb.phoneNorm === inputPhone &&
+        normalizeName_(amb.fullName) === inputNameNorm) {
+      var invitedCount = countInvitedBy_(rows, amb.maGoc);
+      return {
+        status: 'success',
+        memberType: 'ambassador',
+        code: amb.maGoc,
+        groupCode: amb.maNhomTong || (/^\d{2}/.test(amb.maGoc) ? amb.maGoc.slice(0, 2) + 'GEMS' : '01GEMS'),
+        fullName: amb.fullName,
+        rootRef: '',
+        invitedCount: invitedCount
+      };
+    }
+  }
+
+  // 2. Kiem tra trong danh sach da dang ky chuong trinh (Khach moi / Hoc vien)
+  for (var r = 1; r < rows.length; r++) {
+    var ticketCode = String(rows[r][1] || '').trim().toUpperCase();
+    var rName = String(rows[r][2] || '').trim();
+    var rPhone = normalizePhone_(rows[r][3]);
+    var rMaGoc = String(rows[r][7] || '').trim().toUpperCase();
+    var rGroup = String(rows[r][8] || '').trim().toUpperCase();
+    var rInviter = String(rows[r][9] || '').trim().toUpperCase();
+
+    var codeMatched = (ticketCode === inputCode) || (rMaGoc && rMaGoc === inputCode);
+    if (codeMatched && rPhone === inputPhone && normalizeName_(rName) === inputNameNorm) {
+      var shareCode = rMaGoc || ticketCode;
+      var groupCode = rGroup || (/^\d{2}/.test(shareCode) ? shareCode.slice(0, 2) + 'GEMS' : '00GEMS');
+      var invitedCountReg = countInvitedBy_(rows, shareCode);
+      return {
+        status: 'success',
+        memberType: rMaGoc ? 'ambassador' : 'participant',
+        code: shareCode,
+        groupCode: groupCode,
+        fullName: rName,
+        rootRef: rInviter || 'lan-toa',
+        invitedCount: invitedCountReg
+      };
+    }
+  }
+
+  return {
+    status: 'invalid',
+    message: 'Thông tin đăng nhập chưa chính xác. Vui lòng kiểm tra lại đúng Mã số (Mã Đại sứ hoặc Mã vé), Số điện thoại và Họ và tên.'
+  };
+}
+
+function countInvitedBy_(rows, codeUpper) {
+  var count = 0;
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][9] || '').trim().toUpperCase() === codeUpper) count++;
+  }
+  return count;
+}
+
+function getDriveProjectMedia_() {
+  var media = {
+    logoUrl: 'https://lh3.googleusercontent.com/d/19RskMf3R4TgWnVAafChuW32AeP4RCM8B=w256',
+    bannerUrl: 'https://lh3.googleusercontent.com/d/1z4MKJqMTEi1utx3aZt80O3ducwmAzisB=w1600',
+    avatarUrl: 'https://lh3.googleusercontent.com/d/1NfeYnT29Rp4dRtt3M66nNDPZ3jvyb7PO=w800'
+  };
+  try {
+    var folder = DriveApp.getFolderById(PROJECT_FOLDER_ID);
+    var files = folder.getFiles();
+    while (files.hasNext()) {
+      var f = files.next();
+      var name = String(f.getName() || '').toLowerCase();
+      var fid = f.getId();
+      if (name.indexOf('logo_vien') >= 0 || name.indexOf('logo') >= 0) {
+        media.logoUrl = 'https://lh3.googleusercontent.com/d/' + fid + '=w256';
+      } else if (name.indexOf('banner') >= 0) {
+        media.bannerUrl = 'https://lh3.googleusercontent.com/d/' + fid + '=w1600';
+      } else if (name.indexOf('avatar') >= 0 || name.indexOf('giang_vien') >= 0 || name.indexOf('giảng viên') >= 0) {
+        media.avatarUrl = 'https://lh3.googleusercontent.com/d/' + fid + '=w800';
+      }
+    }
+  } catch (e) {}
+  return media;
 }
 
 function getOrCreateRegSheet_() {
@@ -216,6 +338,8 @@ function buildRegisteredIndex_() {
 }
 
 function buildPublicData_() {
+  var sheet = getOrCreateRegSheet_();
+  var rows = sheet.getDataRange().getValues();
   var idx = buildRegisteredIndex_();
   var master = getMasterAmbassadors_().map(function(m) {
     return {
@@ -225,9 +349,19 @@ function buildPublicData_() {
       province: m.province
     };
   });
+  var registeredInviters = [];
+  for (var i = 1; i < rows.length; i++) {
+    var ticket = String(rows[i][1] || '').trim().toUpperCase();
+    var name = String(rows[i][2] || '').trim();
+    var group = String(rows[i][8] || '').trim().toUpperCase();
+    if (ticket && name) {
+      registeredInviters.push({ code: ticket, fullName: name, maNhomTong: group });
+    }
+  }
   return {
     status: 'ok',
     updatedAt: new Date().toISOString(),
+    media: getDriveProjectMedia_(),
     program: {
       title: 'DINH DƯỠNG KHOA HỌC',
       subtitle: 'CHƯƠNG TRÌNH ĐÀO TẠO KIẾN THỨC DINH DƯỠNG CỘNG ĐỒNG',
@@ -237,6 +371,7 @@ function buildPublicData_() {
       totalRegistered: idx.totalRegistered
     },
     ambassadors: master,
+    registeredInviters: registeredInviters,
     registeredPhoneHashes: idx.registeredPhoneHashes,
     registeredEmailHashes: idx.registeredEmailHashes
   };
@@ -252,13 +387,14 @@ function lookupMemberAllRoles_(q) {
   var rows = sheet.getDataRange().getValues();
   var matches = [];
   for (var i = 1; i < rows.length; i++) {
+    var rTicket = String(rows[i][1] || '').trim().toUpperCase();
     var rMaGoc = String(rows[i][7] || '').trim().toUpperCase();
     var rPhone = normalizePhone_(rows[i][3]);
     var rEmail = String(rows[i][4] || '').trim().toLowerCase();
-    if ((rMaGoc && rMaGoc === qUpper) || (qPhone && rPhone === qPhone) || (rEmail && rEmail === qEmail)) {
+    if (rTicket === qUpper || (rMaGoc && rMaGoc === qUpper) || (qPhone && rPhone === qPhone) || (rEmail && rEmail === qEmail)) {
       matches.push({
         program: PROGRAM_CODE,
-        ticketCode: rows[i][1],
+        ticketCode: rTicket,
         fullName: rows[i][2],
         role: rows[i][6],
         maGoc: rMaGoc,
@@ -285,6 +421,15 @@ function normalizePhone_(raw) {
     digits = '0' + digits.slice(2);
   }
   return digits;
+}
+
+function normalizeName_(raw) {
+  return String(raw || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .replace(/\s+/g, ' ')
+    .toLowerCase().trim();
 }
 
 function sha256Hex_(text) {

@@ -1,20 +1,15 @@
-# Hướng dẫn triển khai Web App Dinh Dưỡng Khoa Học (LIMES - GEMS)
+# Hướng dẫn cập nhật Web App Dinh Dưỡng Khoa Học (v2.0)
 
-## Bước 1: Thiết lập Backend Google Apps Script
-1. Tạo một Google Sheet mới để lưu danh sách đăng ký chương trình **Dinh Dưỡng Khoa Học 2027**.
-2. Vào **Tiện ích mở rộng (Extensions) -> Apps Script**, dán toàn bộ nội dung file `Backend_DinhDuongKhoaHoc.gs`.
-3. Kiểm tra `MASTER_AMB_SHEET_ID = '1rfIixzXblB0ymQTxMtnUUJtQZg2dA5DES_rSsods8pM'` (đảm bảo tài khoản triển khai có quyền xem Sheet Đại sứ gốc).
-4. Chọn **Triển khai (Deploy) -> Tùy chọn triển khai mới -> Ứng dụng web (Web app)**:
-   - Thực thi dưới dạng: **Tôi (Me)**
-   - Ai có quyền truy cập: **Bất kỳ ai (Anyone)**
-5. Sao chép **Web App URL** sau khi triển khai.
+## Bước 1: Kiểm tra quyền chia sẻ thư mục ảnh trên Google Drive
+- Mở thư mục dự án trên Google Drive (chứa 3 file: `banner_chuong_trinh.jpg`, `avatar_giang_vien.jpg`, `logo_vien_limes.png`).
+- Nhấn chuột phải vào thư mục -> **Chia sẻ (Share)** -> đổi Quyền truy cập chung sang **Bất kỳ ai có đường liên kết (Anyone with the link) -> Người xem (Viewer)** để trình duyệt hiển thị hình ảnh mượt mà.
 
-## Bước 2: Cập nhật `config.js` & Đưa lên GitHub Pages
-1. Mở `config.js` và dán Web App URL vừa sao chép vào biến `window.GEMS_YEP_API_URL`.
-2. Đẩy toàn bộ thư mục (bao gồm `index.html`, `404.html`, `config.js`, `assets/`, `data/`, `.github/workflows/sync-gems-data.yml`) lên repository GitHub.
-3. Trong GitHub Repo -> **Settings -> Secrets and variables -> Actions**, thêm Secret tên `GEMS_DDKH_API_URL` chứa Web App URL để GitHub Actions tự động đồng bộ `data/public_snapshot.json` mỗi 15 phút.
-4. Bật **GitHub Pages** cho nhánh `main`.
+## Bước 2: Cập nhật Backend Apps Script v2.0
+1. Mở Google Sheet `DINH DƯỠNG KHOA HỌC` -> **Tiện ích mở rộng -> Apps Script**.
+2. Thay toàn bộ mã nguồn bằng file `Backend_DinhDuongKhoaHoc.gs` (v2.0).
+3. Chọn **Triển khai -> Quản lý các bản triển khai -> biểu tượng Cây bút -> Phiên bản mới -> Triển khai** (giữ nguyên URL cũ, không cần đổi lại nếu đã điền vào `config.js`).
 
-## Bước 3: Kiểm tra Link Mời Đại Sứ (`01GEMS/0102DS/ref=...`)
-- Mở công cụ **Tạo link mời Đại sứ** trên góc phải trang web, nhập mã (ví dụ `0102DS`) để nhận link dạng `https://<domain>/<repo>/01GEMS/0102DS/ref=invite`.
-- `404.html` sẽ tự động chuyển hướng mượt mà và giữ nguyên thông tin người mời trong suốt phiên đăng ký.
+## Bước 3: Cập nhật `config.js` & Đẩy lên GitHub Pages
+1. Đảm bảo `window.GEMS_YEP_API_URL` trong `config.js` đang trỏ tới Web App URL của bạn.
+2. Ghi đè các file (`index.html`, `404.html`, `config.js`, `data/public_snapshot.json`, `.github/workflows/sync-gems-data.yml`) lên repository GitHub.
+3. Chờ 1–2 phút và nhấn `Ctrl + F5` để xem giao diện mới.
