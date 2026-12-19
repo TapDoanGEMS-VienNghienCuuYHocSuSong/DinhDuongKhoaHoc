@@ -11,36 +11,68 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="./config.js"></script>
   <style>
-    :root {
-      --ocean-deep: #002366;
-      --ocean-mid: #0057B8;
-      --ocean-bright: #0094E8;
-      --ocean-light: #EAF5FF;
-      --gold-accent: #D4AF37;
-    }
     body { font-family: 'Asap', sans-serif; color: #002366; background-color: #FFFFFF; }
     .btn-ocean-3d {
       background: linear-gradient(180deg, #0098EB 0%, #0057B8 58%, #003580 100%);
       box-shadow: 0 5px 0 #002255, 0 10px 22px rgba(0, 87, 184, 0.32);
       transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
     }
-    .btn-ocean-3d:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 0 #002255, 0 12px 26px rgba(0, 87, 184, 0.38);
+    .btn-ocean-3d:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-ocean-3d:active { transform: translateY(3px); box-shadow: 0 2px 0 #002255; }
+    .ocean-panel { background: linear-gradient(135deg, #001F5C 0%, #0047AB 55%, #0077CC 100%); }
+    .gold-ribbon { background: linear-gradient(90deg, #B88A2E 0%, #F5DC89 50%, #C79A3B 100%); }
+    .title-gold-shadow { text-shadow: 0 2px 0 rgba(212, 175, 55, 0.35); }
+
+    /* Luxury Golden Frame & Animated Radiant Halo for Leaderboard */
+    @keyframes goldenAuraPulse {
+      0%, 100% { box-shadow: 0 0 14px 3px rgba(245, 220, 137, 0.65), 0 0 28px 6px rgba(212, 175, 55, 0.35); transform: scale(1); }
+      50% { box-shadow: 0 0 24px 8px rgba(255, 238, 168, 0.92), 0 0 42px 12px rgba(212, 175, 55, 0.55); transform: scale(1.03); }
     }
-    .btn-ocean-3d:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #002255;
+    @keyframes goldBorderSheen {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
-    .ocean-panel {
-      background: linear-gradient(135deg, #001F5C 0%, #0047AB 55%, #0077CC 100%);
+    .gold-luxury-frame {
+      background: linear-gradient(135deg, #8F6417 0%, #F8E396 25%, #D4AF37 50%, #FFF3BD 75%, #9B6E1C 100%);
+      background-size: 250% 250%;
+      animation: goldBorderSheen 6s ease infinite;
+      padding: 3px;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 30px rgba(184, 138, 46, 0.32), 0 0 18px rgba(245, 220, 137, 0.45);
     }
-    .gold-ribbon {
-      background: linear-gradient(90deg, #B88A2E 0%, #F5DC89 50%, #C79A3B 100%);
+    .gold-aura-avatar {
+      animation: goldenAuraPulse 2.8s ease-in-out infinite;
     }
-    .title-gold-shadow {
-      text-shadow: 0 2px 0 rgba(212, 175, 55, 0.35);
+
+    @keyframes refBannerShimmer {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    .ref-banner-wrap {
+      background: linear-gradient(135deg, #8F6417 0%, #FFF3BD 30%, #D4AF37 55%, #FFF3BD 80%, #8F6417 100%);
+      background-size: 250% 250%;
+      animation: goldBorderSheen 5s ease infinite, goldenAuraPulse 3s ease-in-out infinite;
+      padding: 3px;
+      border-radius: 1.25rem;
+    }
+    .ref-banner-inner {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(110deg, #001A4D 0%, #0047AB 48%, #0077CC 100%);
+      border-radius: 1.1rem;
+    }
+    .ref-banner-inner::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 40%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 243, 189, 0.22), transparent);
+      animation: refBannerShimmer 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .bot-float-ring {
+      animation: goldenAuraPulse 3.2s ease-in-out infinite;
     }
   </style>
 </head>
@@ -50,9 +82,7 @@
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-sky-100 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
       <a href="./" class="flex items-center gap-2.5 sm:gap-3 group" title="Về trang chủ">
-        <img id="headerLogo"
-          src="./assets/logo_vien_limes_goc.png"
-          alt="Logo Viện Nghiên Cứu Y Học Sự Sống (LIMES)"
+        <img id="headerLogo" src="./assets/logo_vien_limes_goc.png" alt="Logo Viện Nghiên Cứu Y Học Sự Sống (LIMES)"
           class="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full shrink-0 transition-transform group-hover:scale-105">
         <div class="leading-tight">
           <div class="text-xs sm:text-base font-extrabold tracking-wide text-[#00338D] group-hover:text-[#0066CC] transition-colors">
@@ -71,7 +101,7 @@
         </button>
         <button type="button" id="openPortalBtn"
           class="hidden text-xs sm:text-sm font-bold text-[#00338D] bg-[#EAF5FF] border-2 border-[#0094E8] hover:bg-sky-100 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full transition">
-          Tạo link mời
+          Cổng Học viên
         </button>
         <a href="#dang-ky" class="btn-ocean-3d text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2 rounded-full">
           Đăng ký
@@ -79,6 +109,133 @@
       </div>
     </div>
   </header>
+
+  <!-- Authenticated Student Learning Hub -->
+  <section id="studentHubSection" class="hidden bg-[#F4F9FF] border-b-2 border-sky-200 py-8">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="bg-white rounded-3xl shadow-lg border border-sky-200 p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-100 pb-4 mb-5">
+          <div class="flex items-center gap-3">
+            <img id="hubMyAvatar" src="./assets/logo_vien_limes_goc.png" alt="Avatar" class="w-12 h-12 rounded-full object-cover border-2 border-[#D4AF37] shadow">
+            <div>
+              <div class="text-xs font-bold uppercase text-[#0077CC]">KHÔNG GIAN HỌC TẬP & CỘNG ĐỒNG</div>
+              <h2 id="hubMemberTitle" class="text-lg sm:text-xl font-extrabold text-[#00338D]">Xin chào Học viên</h2>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a id="hubZaloBtn" href="https://zalo.me/g/desl4ddvaueuohxr3y9q" target="_blank" rel="noopener noreferrer"
+              class="bg-[#0068FF] text-white text-xs font-bold px-4 py-2 rounded-full hover:opacity-90">Vào nhóm Zalo lớp</a>
+            <button type="button" id="hubLogoutBtn" class="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-4 py-2 rounded-full">Đăng xuất</button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-2 mb-6">
+          <button type="button" data-hub-tab="leaderboard" class="hub-tab-btn btn-ocean-3d text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full">Bảng Thi Đua</button>
+          <button type="button" data-hub-tab="community" class="hub-tab-btn bg-[#EAF5FF] text-[#00338D] text-xs sm:text-sm font-bold px-4 py-2 rounded-full">Hồ sơ & Cộng đồng</button>
+          <button type="button" data-hub-tab="lessons" class="hub-tab-btn bg-[#EAF5FF] text-[#00338D] text-xs sm:text-sm font-bold px-4 py-2 rounded-full">Video & Tài liệu</button>
+          <button type="button" data-hub-tab="quiz" class="hub-tab-btn bg-[#EAF5FF] text-[#00338D] text-xs sm:text-sm font-bold px-4 py-2 rounded-full">Ôn tập</button>
+          <button type="button" data-hub-tab="exam" class="hub-tab-btn bg-[#EAF5FF] text-[#00338D] text-xs sm:text-sm font-bold px-4 py-2 rounded-full">Bài thi cuối khóa</button>
+          <button type="button" data-hub-tab="invite" class="hub-tab-btn bg-[#EAF5FF] text-[#00338D] text-xs sm:text-sm font-bold px-4 py-2 rounded-full">Tạo link mời</button>
+        </div>
+
+        <!-- Tab 0: Luxury Golden-Aura Leaderboard -->
+        <div id="hubTabLeaderboard" class="hub-tab-panel space-y-6">
+          <div class="gold-luxury-frame">
+            <div class="bg-gradient-to-b from-[#061A40] via-[#0B2D6B] to-[#071D49] rounded-[1.35rem] p-5 sm:p-8 text-white">
+              <div class="text-center mb-6">
+                <div class="inline-block gold-ribbon text-[#002366] text-xs font-extrabold px-4 py-1 rounded-full uppercase tracking-wider mb-2">
+                  VINH DANH TINH THẦN HỌC TẬP XUẤT SẮC
+                </div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-[#FFF3BD] title-gold-shadow">
+                  BẢNG THI ĐUA HỌC TẬP DINH DƯỠNG KHOA HỌC
+                </h3>
+                <p class="text-xs sm:text-sm text-sky-200 mt-1">
+                  Điểm thi đua được tính tự động từ Ôn tập từng buổi, Bài thi cuối khóa, Lan tỏa nhân duyên và Tương tác cộng đồng.
+                </p>
+              </div>
+              <div id="leaderboardTop3" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6"></div>
+              <div id="leaderboardList" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 1: Community Profiles, Avatar Upload, Heart/Like/Comment & Warm Reminder -->
+        <div id="hubTabCommunity" class="hub-tab-panel hidden space-y-6">
+          <!-- My Profile Card + Avatar Upload -->
+          <div class="bg-[#F7FBFF] border-2 border-[#0094E8]/30 rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-5">
+            <div class="relative shrink-0">
+              <img id="myProfileAvatar" src="./assets/logo_vien_limes_goc.png" alt="Avatar của bạn" class="w-24 h-24 rounded-full object-cover border-4 border-[#D4AF37] shadow-md">
+            </div>
+            <div class="flex-1 w-full space-y-3 text-center sm:text-left">
+              <div class="font-extrabold text-lg text-[#00338D]" id="myProfileName">Hồ sơ của bạn</div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="myMottoInput" placeholder="Viết châm ngôn sống khỏe hoặc mục tiêu học tập của bạn..."
+                  class="flex-1 rounded-xl border border-sky-200 bg-white px-3.5 py-2 text-sm">
+                <button type="button" id="saveMottoBtn" class="btn-ocean-3d text-white text-xs font-bold px-5 py-2 rounded-xl">Lưu châm ngôn</button>
+              </div>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                <label class="btn-ocean-3d text-white text-xs font-bold px-5 py-2 rounded-full cursor-pointer">
+                  Chọn tệp ảnh Avatar
+                  <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
+                </label>
+                <span class="text-xs text-slate-500 self-center">Ảnh sẽ tự động tối ưu và hiển thị trên Bảng Thi Đua</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Peer Profiles Feed -->
+          <div>
+            <h3 class="text-lg font-extrabold text-[#00338D] mb-3">HỒ SƠ HỌC TẬP CỘNG ĐỒNG LỚP HỌC</h3>
+            <div id="communityFeed" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Lessons & YouTube -->
+        <div id="hubTabLessons" class="hub-tab-panel hidden space-y-4"></div>
+
+        <!-- Tab 3: Review Quiz -->
+        <div id="hubTabQuiz" class="hub-tab-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="text-sm font-bold text-[#00338D]">Chọn buổi ôn tập:</span>
+            <select id="quizSessionSelect" class="rounded-xl border border-sky-200 px-3 py-2 text-sm font-semibold bg-white">
+              <option value="1">Buổi 1</option><option value="2">Buổi 2</option><option value="3">Buổi 3</option>
+              <option value="4">Buổi 4</option><option value="5">Buổi 5</option><option value="6">Buổi 6</option>
+            </select>
+          </div>
+          <div id="quizContainer" class="space-y-4"></div>
+        </div>
+
+        <!-- Tab 4: Final Exam -->
+        <div id="hubTabExam" class="hub-tab-panel hidden space-y-4">
+          <div id="examHistoryBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-900 font-semibold"></div>
+          <form id="finalExamForm" class="space-y-4"></form>
+          <div id="examSubmitWrap" class="hidden flex justify-center pt-2">
+            <button type="button" id="submitExamBtn" class="btn-ocean-3d text-white text-sm font-extrabold px-10 py-3 rounded-full">Nộp bài thi cuối khóa</button>
+          </div>
+        </div>
+
+        <!-- Tab 5: Invite Link -->
+        <div id="hubTabInvite" class="hub-tab-panel hidden space-y-4">
+          <div class="bg-[#EAF5FF] border border-sky-200 rounded-xl p-4 text-center">
+            <div class="text-xs font-bold text-[#00338D] uppercase mb-1">Số nhân duyên bạn đã mời tham gia</div>
+            <div id="portalInvitedCount" class="text-2xl font-extrabold text-[#0057B8]">0</div>
+          </div>
+          <div>
+            <label for="inviteTagInput" class="block text-sm font-bold text-[#00338D] mb-1">Ghi chú kênh chia sẻ (không bắt buộc)</label>
+            <input type="text" id="inviteTagInput" placeholder="Ví dụ: zalo, facebook, nhom-gia-dinh" class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm">
+          </div>
+          <div class="bg-slate-50 border border-sky-200 rounded-xl p-3.5">
+            <div class="text-xs font-bold text-slate-500 mb-1">Đường dẫn mời cá nhân của bạn:</div>
+            <div id="generatedLinkText" class="text-xs font-mono text-[#0057B8] break-all select-all"></div>
+          </div>
+          <div class="flex justify-center">
+            <button type="button" id="copyInviteBtn" class="btn-ocean-3d text-white text-sm font-bold px-8 py-2.5 rounded-full">Sao chép link mời</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Hero Section -->
   <section class="relative overflow-hidden bg-gradient-to-b from-[#EAF5FF] via-[#F7FBFF] to-white pt-8 pb-14">
@@ -93,15 +250,10 @@
         HỌC ĐỂ HIỂU – HIỂU ĐỂ THỰC HÀNH – THỰC HÀNH ĐỂ SỐNG KHỎE
       </div>
 
-      <!-- Banner Image -->
       <div class="max-w-4xl mx-auto mb-8 rounded-2xl overflow-hidden shadow-xl border-2 border-sky-200 bg-white">
-        <img id="programBanner"
-          src="./assets/banner_chuong_trinh.jpg"
-          alt="Chương trình Dinh Dưỡng Khoa Học - PGS.TS Nguyễn Thị Minh Nguyệt"
-          class="w-full h-auto block">
+        <img id="programBanner" src="./assets/banner_chuong_trinh.jpg" alt="Chương trình Dinh Dưỡng Khoa Học - PGS.TS Nguyễn Thị Minh Nguyệt" class="w-full h-auto block">
       </div>
 
-      <!-- Schedule & Countdown -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto mb-8">
         <div class="ocean-panel text-white rounded-2xl p-5 shadow-lg">
           <div class="text-xs uppercase tracking-widest text-[#F5DC89] font-bold mb-1">THỜI GIAN HỌC TRỰC TUYẾN QUA ZOOM</div>
@@ -110,7 +262,7 @@
         </div>
         <div class="bg-white border-2 border-[#0094E8] rounded-2xl p-5 shadow-lg flex flex-col justify-center">
           <div class="text-xs uppercase tracking-widest text-[#00338D] font-bold mb-2">ĐẾM NGƯỢC ĐẾN BUỔI KHAI GIẢNG</div>
-          <div id="countdownBox" class="grid grid-cols-4 gap-2 text-center">
+          <div class="grid grid-cols-4 gap-2 text-center">
             <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdDays" class="text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[11px] font-semibold text-[#00338D]">Ngày</div></div>
             <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdHours" class="text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[11px] font-semibold text-[#00338D]">Giờ</div></div>
             <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdMins" class="text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[11px] font-semibold text-[#00338D]">Phút</div></div>
@@ -119,8 +271,17 @@
         </div>
       </div>
 
-      <div id="referralBanner" class="hidden max-w-2xl mx-auto mb-6 bg-sky-50 border border-[#0094E8] text-[#00338D] rounded-xl px-4 py-3 text-sm font-semibold">
-        Bạn đang đăng ký qua lời mời của: <span id="refAmbDisplay" class="font-extrabold text-[#0057B8]"></span>
+      <div id="referralBanner" class="hidden max-w-3xl mx-auto mb-8 ref-banner-wrap">
+        <div class="ref-banner-inner px-5 py-4 sm:px-7 sm:py-5 text-white text-center">
+          <div class="text-xs sm:text-sm font-extrabold tracking-widest uppercase text-[#FFF3BD] mb-2">
+            BẠN ĐANG ĐĂNG KÝ QUA LỜI MỜI CỦA
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+            <span id="refAmbName" class="text-2xl sm:text-3xl font-extrabold text-white drop-shadow"></span>
+            <span id="refAmbRoleBadge" class="gold-ribbon text-[#002366] text-xs sm:text-sm font-extrabold uppercase px-4 py-1.5 rounded-full shadow-md"></span>
+            <span id="refAmbCodeBadge" class="bg-white/15 border border-[#FFF3BD]/80 text-[#FFF3BD] text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full tracking-wide"></span>
+          </div>
+        </div>
       </div>
 
       <div class="flex justify-center">
@@ -128,84 +289,32 @@
           Đăng ký tham gia miễn phí
         </a>
       </div>
-      <p class="mt-4 text-sm text-slate-600 font-medium">
-        Từ mâm cơm gia đình đến nền tảng sức khỏe bền vững
-      </p>
+      <p class="mt-4 text-sm text-slate-600 font-medium">Từ mâm cơm gia đình đến nền tảng sức khỏe bền vững</p>
     </div>
   </section>
 
   <!-- 6-Session Curriculum -->
   <section class="py-14 bg-white border-t border-sky-100">
     <div class="max-w-5xl mx-auto px-4">
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-center text-[#00338D] mb-2">
-        LỘ TRÌNH 6 BUỔI HỌC CHUYÊN SÂU
-      </h2>
-      <p class="text-center text-slate-600 max-w-2xl mx-auto mb-10">
-        Kiến thức chuẩn khoa học, dễ hiểu, áp dụng trực tiếp vào từng bữa cơm hằng ngày cho bản thân và gia đình.
-      </p>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="rounded-2xl border border-sky-200 p-6 shadow-sm hover:shadow-md transition bg-[#F7FBFF]">
-          <div class="inline-block ocean-panel text-[#F5DC89] text-xs font-extrabold px-3 py-1 rounded-full mb-3">BUỔI 1 • 05/01/2027</div>
-          <h3 class="text-lg font-extrabold text-[#00338D] mb-2">Nền tảng sống và ăn uống cân bằng</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">Hiểu đúng về vai trò cốt lõi của dinh dưỡng và nước đối với từng tế bào, thiết lập tư duy ăn uống cân bằng bền vững.</p>
-        </div>
-
-        <div class="rounded-2xl border border-sky-200 p-6 shadow-sm hover:shadow-md transition bg-[#F7FBFF]">
-          <div class="inline-block ocean-panel text-[#F5DC89] text-xs font-extrabold px-3 py-1 rounded-full mb-3">BUỔI 2 • 07/01/2027</div>
-          <h3 class="text-lg font-extrabold text-[#00338D] mb-2">Đa lượng trong mâm cơm người Việt</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">Phân tích khoa học nhóm chất đa lượng (Glucid – Lipid – Protein) và cách cân đối tỷ lệ hợp lý ngay trong mâm cơm truyền thống.</p>
-        </div>
-
-        <div class="rounded-2xl border border-sky-200 p-6 shadow-sm hover:shadow-md transition bg-[#F7FBFF]">
-          <div class="inline-block ocean-panel text-[#F5DC89] text-xs font-extrabold px-3 py-1 rounded-full mb-3">BUỔI 3 • 12/01/2027</div>
-          <h3 class="text-lg font-extrabold text-[#00338D] mb-2">Vi chất dinh dưỡng và giữ trọn giá trị khi nấu</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">Nhận diện vitamin, khoáng chất thiết yếu và nguyên tắc sơ chế, nấu nướng giúp hạn chế tối đa thất thoát dưỡng chất.</p>
-        </div>
-
-        <div class="rounded-2xl border border-sky-200 p-6 shadow-sm hover:shadow-md transition bg-[#F7FBFF]">
-          <div class="inline-block ocean-panel text-[#F5DC89] text-xs font-extrabold px-3 py-1 rounded-full mb-3">BUỔI 4 • 14/01/2027</div>
-          <h3 class="text-lg font-extrabold text-[#00338D] mb-2">Giải mã thực phẩm chế biến & đọc nhãn thông minh</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">Kỹ năng đọc bảng thành phần, nhận diện phụ gia, đường ẩn, chất béo chuyển hóa để trở thành người tiêu dùng tỉnh thức.</p>
-        </div>
-
-        <div class="rounded-2xl border border-sky-200 p-6 shadow-sm hover:shadow-md transition bg-[#F7FBFF]">
-          <div class="inline-block ocean-panel text-[#F5DC89] text-xs font-extrabold px-3 py-1 rounded-full mb-3">BUỔI 5 • 19/01/2027</div>
-          <h3 class="text-lg font-extrabold text-[#00338D] mb-2">Dinh dưỡng phòng bệnh và sức khỏe chuyển hóa</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">Ứng dụng dinh dưỡng chủ động trong phòng ngừa và đồng hành cải thiện các vấn đề rối loạn chuyển hóa phổ biến.</p>
-        </div>
-
-        <div class="rounded-2xl border border-sky-200 p-6 shadow-sm hover:shadow-md transition bg-[#F7FBFF]">
-          <div class="inline-block ocean-panel text-[#F5DC89] text-xs font-extrabold px-3 py-1 rounded-full mb-3">BUỔI 6 • 21/01/2027</div>
-          <h3 class="text-lg font-extrabold text-[#00338D] mb-2">Bữa ăn bền vững cho gia đình và cộng đồng</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">Xây dựng thực đơn thực tế, tiết kiệm, an toàn cho nhiều thế hệ trong gia đình và lan tỏa lối sống khỏe đến cộng đồng.</p>
-        </div>
-      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-center text-[#00338D] mb-2">LỘ TRÌNH 6 BUỔI HỌC CHUYÊN SÂU</h2>
+      <p class="text-center text-slate-600 max-w-2xl mx-auto mb-10">Kiến thức chuẩn khoa học, dễ hiểu, áp dụng trực tiếp vào từng bữa cơm hằng ngày cho bản thân và gia đình.</p>
+      <div id="publicLessonsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </div>
   </section>
 
   <!-- Speaker Section -->
   <section class="py-14 bg-[#EAF5FF] border-t border-sky-200">
     <div class="max-w-4xl mx-auto px-4">
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-center text-[#00338D] mb-8">
-        GIẢNG VIÊN ĐỒNG HÀNH
-      </h2>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-center text-[#00338D] mb-8">GIẢNG VIÊN ĐỒNG HÀNH</h2>
       <div class="bg-white rounded-3xl shadow-lg border border-sky-200 p-6 sm:p-8 flex flex-col md:flex-row items-center gap-8">
         <div class="w-48 h-48 sm:w-56 sm:h-56 shrink-0 rounded-2xl overflow-hidden border-4 border-[#0094E8] shadow-md bg-sky-50">
-          <img id="speakerAvatar"
-            src="./assets/avatar_giang_vien.jpg"
-            alt="PGS.TS Nguyễn Thị Minh Nguyệt"
-            class="w-full h-full object-cover object-top">
+          <img id="speakerAvatar" src="./assets/avatar_giang_vien.jpg" alt="PGS.TS Nguyễn Thị Minh Nguyệt" class="w-full h-full object-cover object-top">
         </div>
         <div class="text-center md:text-left">
           <div class="inline-block ocean-panel text-[#F5DC89] text-xs font-bold px-3 py-1 rounded-full mb-2">GIẢNG VIÊN CHÍNH</div>
           <h3 class="text-2xl font-extrabold text-[#00338D] mb-2">PGS.TS NGUYỄN THỊ MINH NGUYỆT</h3>
-          <p class="text-base font-bold text-[#0057B8] mb-3">
-            Phó Trưởng khoa Khoa học Sức khỏe – Bộ môn Dinh dưỡng và Khoa học Thực phẩm, Trường Đại học Công nghiệp
-          </p>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            Với nhiều năm nghiên cứu, giảng dạy chuyên sâu trong lĩnh vực Dinh dưỡng và Khoa học Thực phẩm, PGS.TS Nguyễn Thị Minh Nguyệt mang đến những bài giảng chuẩn mực, thực tế và gần gũi, giúp mỗi gia đình Việt tự tin làm chủ sức khỏe từ chính căn bếp của mình.
-          </p>
+          <p class="text-base font-bold text-[#0057B8] mb-3">Phó Trưởng khoa Khoa học Sức khỏe – Bộ môn Dinh dưỡng và Khoa học Thực phẩm, Trường Đại học Công nghiệp</p>
+          <p class="text-sm text-slate-600 leading-relaxed">Với nhiều năm nghiên cứu, giảng dạy chuyên sâu trong lĩnh vực Dinh dưỡng và Khoa học Thực phẩm, PGS.TS Nguyễn Thị Minh Nguyệt mang đến những bài giảng chuẩn mực, thực tế và gần gũi, giúp mỗi gia đình Việt tự tin làm chủ sức khỏe từ chính căn bếp của mình.</p>
         </div>
       </div>
     </div>
@@ -214,18 +323,13 @@
   <!-- Registration Form Section -->
   <section id="dang-ky" class="py-16 bg-white border-t border-sky-100">
     <div class="max-w-xl mx-auto px-4">
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-center text-[#00338D] mb-2">
-        ĐĂNG KÝ THAM GIA CHƯƠNG TRÌNH
-      </h2>
-      <p class="text-center text-sm text-slate-600 mb-8">
-        Điền thông tin chính xác để nhận mã vé tham dự, thông báo lịch học qua Zoom và quyền tạo link mời bạn bè.
-      </p>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-center text-[#00338D] mb-2">ĐĂNG KÝ THAM GIA CHƯƠNG TRÌNH</h2>
+      <p class="text-center text-sm text-slate-600 mb-8">Điền thông tin chính xác để nhận mã vé tham dự, vào nhóm Zalo lớp học và tham gia cộng đồng học tập.</p>
 
       <form id="regForm" novalidate class="bg-[#F7FBFF] border-2 border-[#0057B8]/20 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
         <div class="relative">
           <label for="fullName" class="block text-sm font-bold text-[#00338D] mb-1.5">Họ và tên <span class="text-red-600">*</span></label>
-          <input type="text" id="fullName" name="fullName" autocomplete="off" required
-            placeholder="Nhập họ và tên của bạn"
+          <input type="text" id="fullName" name="fullName" autocomplete="off" required placeholder="Nhập họ và tên của bạn"
             class="w-full rounded-xl border border-sky-200 bg-white px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
           <div id="ambSuggestBox" class="hidden absolute z-30 left-0 right-0 mt-1 bg-white border border-sky-200 rounded-xl shadow-lg max-h-56 overflow-y-auto"></div>
           <p id="ambMatchedHint" class="hidden text-xs font-semibold text-[#0057B8] mt-1"></p>
@@ -239,9 +343,10 @@
         </div>
 
         <div>
-          <label for="email" class="block text-sm font-bold text-[#00338D] mb-1.5">Email <span class="text-xs font-normal text-slate-500">(không bắt buộc)</span></label>
-          <input type="email" id="email" name="email" placeholder="Ví dụ: tenban@gmail.com (có thể bỏ trống)"
+          <label for="email" class="block text-sm font-bold text-[#00338D] mb-1.5">Email (@gmail.com) <span class="text-red-600">*</span></label>
+          <input type="email" id="email" name="email" required placeholder="Ví dụ: tenban@gmail.com"
             class="w-full rounded-xl border border-sky-200 bg-white px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+          <p id="emailFormatError" class="hidden text-xs font-bold text-red-600 mt-1">Vui lòng nhập chính xác địa chỉ Email có đuôi @gmail.com</p>
           <p id="emailError" class="hidden text-xs font-bold text-red-600 mt-1">Tài khoản đã tồn tại!</p>
         </div>
 
@@ -252,13 +357,23 @@
         </div>
 
         <div>
-          <label for="role" class="block text-sm font-bold text-[#00338D] mb-1.5">Vai trò tham gia</label>
+          <label for="role" class="block text-sm font-bold text-[#00338D] mb-1.5">Vai trò tham gia <span class="text-red-600">*</span></label>
           <select id="role" name="role" class="w-full rounded-xl border border-sky-200 px-4 py-3 text-base bg-white focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
-            <option value="Học viên">Học viên</option>
-            <option value="Đại sứ GEMS">Đại sứ GEMS</option>
-            <option value="Khách mời">Khách mời</option>
-            <option value="Ban Tổ Chức">Ban Tổ Chức</option>
+            <option value="Đại sứ">Đại sứ</option>
+            <option value="Sứ giả">Sứ giả</option>
+            <option value="Cộng sự">Cộng sự</option>
+            <option value="Học viên Level 1">Học viên Level 1</option>
+            <option value="Học viên Level 2">Học viên Level 2</option>
+            <option value="Học viên Level 3">Học viên Level 3</option>
+            <option value="Nhân duyên muốn tìm hiểu khoa học" selected>Nhân duyên muốn tìm hiểu khoa học</option>
           </select>
+        </div>
+
+        <div id="suGiaCodeWrap" class="hidden">
+          <label for="suGiaCode" class="block text-sm font-bold text-[#00338D] mb-1.5">Mã Sứ giả của bạn <span class="text-red-600">*</span></label>
+          <input type="text" id="suGiaCode" name="suGiaCode" placeholder="Ví dụ: 0102SG"
+            class="w-full rounded-xl border-2 border-[#D4AF37] bg-amber-50/40 px-4 py-3 text-base uppercase font-bold focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+          <p class="text-xs text-slate-600 mt-1">Vui lòng nhập đúng Mã Sứ giả đã được cấp để đồng bộ hệ thống.</p>
         </div>
 
         <input type="hidden" id="maGoc" name="maGoc" value="">
@@ -276,286 +391,243 @@
     </div>
   </section>
 
-  <!-- Footer with Social Platform Logos -->
+  <!-- Footer -->
   <footer class="ocean-panel text-white pt-10 pb-8">
     <div class="max-w-5xl mx-auto px-4 text-center">
       <div class="flex flex-col items-center justify-center mb-5">
-        <img id="footerLogo"
-          src="./assets/logo_vien_limes_goc.png"
-          alt="Logo LIMES"
-          class="w-14 h-14 object-contain bg-white rounded-full p-1 shadow-md mb-3">
-        <div class="text-base sm:text-lg font-extrabold tracking-wide">
-          VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG (LIMES) – GEM ECO SYSTEM
-        </div>
-        <div class="text-sky-200 text-xs sm:text-sm mt-1">
-          Chương trình Đào tạo Kiến thức Dinh dưỡng Cộng đồng • Dinh Dưỡng Khoa Học
-        </div>
+        <img id="footerLogo" src="./assets/logo_vien_limes_goc.png" alt="Logo LIMES" class="w-14 h-14 object-contain bg-white rounded-full p-1 shadow-md mb-3">
+        <div class="text-base sm:text-lg font-extrabold tracking-wide">VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG (LIMES) – GEM ECO SYSTEM</div>
+        <div class="text-sky-200 text-xs sm:text-sm mt-1">Chương trình Đào tạo Kiến thức Dinh dưỡng Cộng đồng • Dinh Dưỡng Khoa Học</div>
       </div>
 
-      <!-- Social Channels -->
       <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 my-6">
-        <!-- Zalo -->
-        <a href="https://zalo.me/3283218464434473668" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-4 py-2 text-sm font-bold transition">
-          <span class="w-7 h-7 rounded-full bg-[#0068FF] flex items-center justify-center shrink-0 shadow">
-            <svg viewBox="0 0 48 48" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <text x="50%" y="62%" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-size="16">Zalo</text>
-            </svg>
-          </span>
+        <a href="https://zalo.me/3283218464434473668" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-4 py-2 text-sm font-bold transition">
+          <span class="w-7 h-7 rounded-full bg-[#0068FF] flex items-center justify-center shrink-0 shadow"><svg viewBox="0 0 48 48" class="w-5 h-5" fill="none"><text x="50%" y="62%" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-size="16">Zalo</text></svg></span>
           <span>Zalo OA</span>
         </a>
-
-        <!-- Facebook -->
-        <a href="https://www.facebook.com/VienNghienCuuYHocSuSong" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-4 py-2 text-sm font-bold transition">
-          <span class="w-7 h-7 rounded-full bg-[#1877F2] flex items-center justify-center shrink-0 shadow">
-            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-white" xmlns="http://www.w3.org/2000/svg">
-              <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
-            </svg>
-          </span>
+        <a href="https://www.facebook.com/VienNghienCuuYHocSuSong" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-4 py-2 text-sm font-bold transition">
+          <span class="w-7 h-7 rounded-full bg-[#1877F2] flex items-center justify-center shrink-0 shadow"><svg viewBox="0 0 24 24" class="w-4 h-4 fill-white"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></span>
           <span>Facebook</span>
         </a>
-
-        <!-- Website -->
-        <a href="https://gemsgroup.com.vn/" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-4 py-2 text-sm font-bold transition">
-          <span class="w-7 h-7 rounded-full bg-[#0094E8] flex items-center justify-center shrink-0 shadow">
-            <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="2" y1="12" x2="22" y2="12"></line>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-            </svg>
-          </span>
+        <a href="https://gemsgroup.com.vn/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-4 py-2 text-sm font-bold transition">
+          <span class="w-7 h-7 rounded-full bg-[#0094E8] flex items-center justify-center shrink-0 shadow"><svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
           <span>gemsgroup.com.vn</span>
         </a>
-
-        <!-- YouTube -->
-        <a href="https://www.youtube.com/@VienYHocSuSongLIMES?sub_confirmation=1" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-4 py-2 text-sm font-bold transition">
-          <span class="w-7 h-7 rounded-full bg-[#FF0000] flex items-center justify-center shrink-0 shadow">
-            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-white" xmlns="http://www.w3.org/2000/svg">
-              <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
-            </svg>
-          </span>
+        <a href="https://www.youtube.com/@VienYHocSuSongLIMES?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-4 py-2 text-sm font-bold transition">
+          <span class="w-7 h-7 rounded-full bg-[#FF0000] flex items-center justify-center shrink-0 shadow"><svg viewBox="0 0 24 24" class="w-4 h-4 fill-white"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></span>
           <span>YouTube LIMES</span>
         </a>
       </div>
 
-      <div class="border-t border-white/15 pt-4 text-xs text-sky-200">
-        © 2027 Viện Nghiên Cứu Y Học Sự Sống (LIMES) – GEM Eco System. Đồng hành kiến tạo nền tảng sức khỏe bền vững.
-      </div>
+      <div class="border-t border-white/15 pt-4 text-xs text-sky-200">© 2027 Viện Nghiên Cứu Y Học Sự Sống (LIMES) – GEM Eco System.</div>
     </div>
   </footer>
 
+  <!-- Floating Auto-Reply Assistant with Official Circular Bot Logo -->
+  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div id="botPanel" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border-2 border-[#0094E8] overflow-hidden">
+      <div class="ocean-panel text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <img src="./assets/logo_bot_dinh_duong.png" alt="Trợ lý Bot" class="w-10 h-10 rounded-full object-cover border border-[#F5DC89] shadow">
+          <div>
+            <div class="text-sm font-extrabold">Trợ lý Bot Dinh Dưỡng</div>
+            <div class="text-[11px] text-sky-200">Giải đáp tự động & Gửi tài liệu</div>
+          </div>
+        </div>
+        <button type="button" id="closeBotBtn" class="text-white/80 hover:text-white text-xs font-bold px-2">Đóng</button>
+      </div>
+      <div id="botMessages" class="p-3.5 h-64 overflow-y-auto space-y-2.5 text-xs bg-[#F7FBFF]"></div>
+      <div class="px-3 py-2 bg-white border-t border-sky-100 flex flex-wrap gap-1.5">
+        <button type="button" class="bot-quick bg-[#EAF5FF] text-[#0057B8] text-[11px] font-bold px-2.5 py-1 rounded-full">Lịch học</button>
+        <button type="button" class="bot-quick bg-[#EAF5FF] text-[#0057B8] text-[11px] font-bold px-2.5 py-1 rounded-full">Tài liệu</button>
+        <button type="button" class="bot-quick bg-[#EAF5FF] text-[#0057B8] text-[11px] font-bold px-2.5 py-1 rounded-full">Nhóm Zalo</button>
+        <a id="botTelegramDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden bg-[#229ED9] text-white text-[11px] font-bold px-2.5 py-1 rounded-full">Mở Telegram Bot</a>
+      </div>
+      <form id="botForm" class="p-2.5 bg-white border-t border-sky-100 flex gap-2">
+        <input type="text" id="botInput" placeholder="Nhập câu hỏi của bạn..." class="flex-1 rounded-full border border-sky-200 px-3.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#0057B8]">
+        <button type="submit" class="btn-ocean-3d text-white text-xs font-bold px-4 py-1.5 rounded-full">Gửi</button>
+      </form>
+    </div>
+    <button type="button" id="toggleBotBtn" title="Trợ lý Bot Dinh Dưỡng Khoa Học"
+      class="bot-float-ring w-16 h-16 sm:w-20 sm:h-20 rounded-full p-0.5 bg-gradient-to-tr from-[#B88A2E] via-[#FFF3BD] to-[#D4AF37] transition-transform hover:scale-105">
+      <img src="./assets/logo_bot_dinh_duong.png" alt="Trợ lý Bot" class="w-full h-full rounded-full object-cover">
+    </button>
+  </div>
+
   <!-- Center-Screen Notification Popup -->
   <div id="centerPopup" class="hidden fixed inset-0 z-[160] flex items-center justify-center bg-black/60 p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-2 border-[#0094E8]">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-2 border-[#D4AF37]">
       <h3 id="popupTitle" class="text-xl font-extrabold text-[#00338D] mb-3">Thông báo</h3>
       <div id="popupBody" class="text-sm text-slate-700 leading-relaxed mb-6"></div>
-      <div id="popupActions" class="flex flex-wrap justify-center gap-3">
-        <button type="button" id="popupCloseBtn" class="btn-ocean-3d text-white text-sm font-bold px-8 py-2.5 rounded-full">
-          Đóng
-        </button>
-      </div>
+      <div id="popupActions" class="flex flex-wrap justify-center gap-3"></div>
     </div>
   </div>
 
-  <!-- Member Login Modal (Required before generating invite links) -->
+  <!-- Member Login Modal -->
   <div id="loginModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center bg-black/60 p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-[#0094E8]">
-      <h3 class="text-xl font-extrabold text-center text-[#00338D] mb-2">ĐĂNG NHẬP THÀNH VIÊN</h3>
-      <p class="text-xs text-center text-slate-600 mb-5">
-        Nhập đúng Mã số Đại sứ (hoặc Mã vé đã đăng ký), Số điện thoại và Họ và tên để tạo link mời nhân duyên.
-      </p>
+      <h3 class="text-xl font-extrabold text-center text-[#00338D] mb-2">ĐĂNG NHẬP HỌC VIÊN / ĐẠI SỨ</h3>
+      <p class="text-xs text-center text-slate-600 mb-5">Nhập đúng Mã số Đại sứ (hoặc Mã vé), Số điện thoại và Họ và tên để vào lớp học, xem Bảng Thi Đua và tương tác cộng đồng.</p>
       <form id="loginForm" class="space-y-4">
         <div>
           <label for="loginCode" class="block text-sm font-bold text-[#00338D] mb-1">Mã số Đại sứ / Mã vé <span class="text-red-600">*</span></label>
-          <input type="text" id="loginCode" required placeholder="Ví dụ: 0102DS hoặc DDKH-0001"
-            class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+          <input type="text" id="loginCode" required placeholder="Ví dụ: 0102DS hoặc DDKH-0001" class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm uppercase">
         </div>
         <div>
           <label for="loginPhone" class="block text-sm font-bold text-[#00338D] mb-1">Số điện thoại <span class="text-red-600">*</span></label>
-          <input type="tel" id="loginPhone" required placeholder="Nhập số điện thoại đã đăng ký"
-            class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+          <input type="tel" id="loginPhone" required placeholder="Nhập số điện thoại đã đăng ký" class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm">
         </div>
         <div>
           <label for="loginName" class="block text-sm font-bold text-[#00338D] mb-1">Họ và tên <span class="text-red-600">*</span></label>
-          <input type="text" id="loginName" required placeholder="Nhập đúng họ và tên của bạn"
-            class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+          <input type="text" id="loginName" required placeholder="Nhập đúng họ và tên của bạn" class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm">
         </div>
         <p id="loginError" class="hidden text-xs font-bold text-red-600 text-center"></p>
         <div class="flex justify-center gap-3 pt-2">
-          <button type="submit" id="loginSubmitBtn" class="btn-ocean-3d text-white text-sm font-bold px-7 py-2.5 rounded-full">
-            Đăng nhập
-          </button>
-          <button type="button" id="closeLoginBtn" class="bg-slate-200 text-slate-800 text-sm font-bold px-6 py-2.5 rounded-full hover:bg-slate-300">
-            Đóng
-          </button>
+          <button type="submit" id="loginSubmitBtn" class="btn-ocean-3d text-white text-sm font-bold px-7 py-2.5 rounded-full">Đăng nhập</button>
+          <button type="button" id="closeLoginBtn" class="bg-slate-200 text-slate-800 text-sm font-bold px-6 py-2.5 rounded-full">Đóng</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- Authenticated Invite Link Portal Modal -->
-  <div id="inviteModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center bg-black/60 p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-2 border-[#0094E8]">
-      <h3 class="text-xl font-extrabold text-center text-[#00338D] mb-1">CỔNG TẠO LINK MỜI</h3>
-      <p id="portalMemberSummary" class="text-xs text-center font-semibold text-[#0057B8] mb-5"></p>
-
-      <div class="space-y-4">
-        <div class="bg-[#EAF5FF] border border-sky-200 rounded-xl p-4 text-center">
-          <div class="text-xs font-bold text-[#00338D] uppercase mb-1">Số nhân duyên bạn đã mời tham gia</div>
-          <div id="portalInvitedCount" class="text-2xl font-extrabold text-[#0057B8]">0</div>
-        </div>
-
-        <div>
-          <label for="inviteTagInput" class="block text-sm font-bold text-[#00338D] mb-1">Ghi chú kênh chia sẻ (không bắt buộc)</label>
-          <input type="text" id="inviteTagInput" placeholder="Ví dụ: zalo, facebook, nhom-gia-dinh"
-            class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
-        </div>
-
-        <div class="bg-slate-50 border border-sky-200 rounded-xl p-3.5">
-          <div class="text-xs font-bold text-slate-500 mb-1">Đường dẫn mời cá nhân của bạn:</div>
-          <div id="generatedLinkText" class="text-xs font-mono text-[#0057B8] break-all select-all"></div>
-        </div>
-
-        <p id="copySuccessMsg" class="hidden text-xs font-bold text-emerald-700 text-center">Đã sao chép đường dẫn mời vào bộ nhớ tạm!</p>
-
-        <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <button type="button" id="copyInviteBtn" class="btn-ocean-3d text-white text-sm font-bold px-6 py-2.5 rounded-full">
-            Sao chép link mời
-          </button>
-          <button type="button" id="logoutBtn" class="bg-rose-50 text-rose-700 border border-rose-200 text-sm font-bold px-5 py-2.5 rounded-full hover:bg-rose-100">
-            Đăng xuất
-          </button>
-          <button type="button" id="closeInviteBtn" class="bg-slate-200 text-slate-800 text-sm font-bold px-5 py-2.5 rounded-full hover:bg-slate-300">
-            Đóng
-          </button>
-        </div>
-      </div>
     </div>
   </div>
 
 <script>
 (function () {
   window.__GEMS_LIVE_DATA_LOADED = false;
-  var ambassadors = [];
-  var registeredInviters = [];
-  var registeredPhoneHashes = new Set();
-  var registeredEmailHashes = new Set();
-  var phoneDupState = false;
-  var emailDupState = false;
-  var loggedInMember = null;
+  var ambassadors = [], registeredInviters = [], lessonsData = [], faqData = [], quizzesData = [], examData = [], communityMembers = [];
+  var zaloGroupUrl = (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.zaloGroupUrl) || 'https://zalo.me/g/desl4ddvaueuohxr3y9q';
+  var registeredPhoneHashes = new Set(), registeredEmailHashes = new Set();
+  var phoneDupState = false, emailDupState = false, loggedInMember = null;
+
+  var OLIVE_WREATH_SVG = '<svg viewBox="0 0 120 120" class="absolute inset-0 w-full h-full pointer-events-none" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs><linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF3BD"/><stop offset="50%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#9A6B16"/></linearGradient></defs>' +
+    '<path d="M56 108 C22 100 8 72 12 42 C14 26 24 14 38 10" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<path d="M64 108 C98 100 112 72 108 42 C106 26 96 14 82 10" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<g fill="url(#goldGrad)">' +
+      '<ellipse cx="14" cy="68" rx="7" ry="3.2" transform="rotate(-35 14 68)"/><ellipse cx="11" cy="52" rx="7" ry="3.2" transform="rotate(-15 11 52)"/>' +
+      '<ellipse cx="16" cy="35" rx="7" ry="3.2" transform="rotate(15 16 35)"/><ellipse cx="26" cy="20" rx="6.5" ry="3" transform="rotate(40 26 20)"/>' +
+      '<ellipse cx="28" cy="92" rx="7" ry="3.2" transform="rotate(-60 28 92)"/><ellipse cx="44" cy="103" rx="6.5" ry="3" transform="rotate(-75 44 103)"/>' +
+      '<ellipse cx="106" cy="68" rx="7" ry="3.2" transform="rotate(35 106 68)"/><ellipse cx="109" cy="52" rx="7" ry="3.2" transform="rotate(15 109 52)"/>' +
+      '<ellipse cx="104" cy="35" rx="7" ry="3.2" transform="rotate(-15 104 35)"/><ellipse cx="94" cy="20" rx="6.5" ry="3" transform="rotate(-40 94 20)"/>' +
+      '<ellipse cx="92" cy="92" rx="7" ry="3.2" transform="rotate(60 92 92)"/><ellipse cx="76" cy="103" rx="6.5" ry="3" transform="rotate(75 76 103)"/>' +
+    '</g></svg>';
 
   function removeVietnameseTones(str) {
-    return String(str || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd').replace(/Đ/g, 'D')
-      .replace(/\s+/g, ' ')
-      .toLowerCase().trim();
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\s+/g, ' ').toLowerCase().trim();
   }
-
   function normalizePhone(raw) {
     var d = String(raw || '').replace(/\D/g, '');
     if (d.indexOf('84') === 0 && d.length >= 10) d = '0' + d.slice(2);
     return d;
   }
-
+  function isValidGmail(email) { return /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email || '').trim()); }
   async function sha256Hex(text) {
-    var enc = new TextEncoder().encode(text);
-    var buf = await crypto.subtle.digest('SHA-256', enc);
-    return Array.from(new Uint8Array(buf)).map(function (b) {
-      return b.toString(16).padStart(2, '0');
-    }).join('');
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+  function toYoutubeEmbed(url) {
+    var m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+    return m ? ('https://www.youtube.com/embed/' + m[1]) : '';
+  }
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function showPopup(title, htmlBody, extraBtn) {
+  function showPopup(title, htmlBody, buttons) {
     document.getElementById('popupTitle').textContent = title;
     document.getElementById('popupBody').innerHTML = htmlBody;
     var actions = document.getElementById('popupActions');
     actions.innerHTML = '';
-    if (extraBtn) {
-      var eb = document.createElement('button');
-      eb.type = 'button';
-      eb.className = 'btn-ocean-3d text-white text-sm font-bold px-6 py-2.5 rounded-full';
-      eb.textContent = extraBtn.label;
-      eb.addEventListener('click', function () {
-        document.getElementById('centerPopup').classList.add('hidden');
-        extraBtn.onClick();
-      });
-      actions.appendChild(eb);
-    }
+    (buttons || []).forEach(function (b) {
+      if (b.href) {
+        var a = document.createElement('a');
+        a.href = b.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.className = b.cls || 'bg-[#0068FF] text-white text-sm font-bold px-6 py-2.5 rounded-full shadow';
+        a.textContent = b.label;
+        actions.appendChild(a);
+      } else {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = b.cls || 'btn-ocean-3d text-white text-sm font-bold px-6 py-2.5 rounded-full';
+        btn.textContent = b.label;
+        btn.addEventListener('click', function () {
+          document.getElementById('centerPopup').classList.add('hidden');
+          if (b.onClick) b.onClick();
+        });
+        actions.appendChild(btn);
+      }
+    });
     var cb = document.createElement('button');
     cb.type = 'button';
-    cb.className = extraBtn
-      ? 'bg-slate-200 text-slate-800 text-sm font-bold px-6 py-2.5 rounded-full hover:bg-slate-300'
-      : 'btn-ocean-3d text-white text-sm font-bold px-8 py-2.5 rounded-full';
+    cb.className = (buttons && buttons.length) ? 'bg-slate-200 text-slate-800 text-sm font-bold px-6 py-2.5 rounded-full' : 'btn-ocean-3d text-white text-sm font-bold px-8 py-2.5 rounded-full';
     cb.textContent = 'Đóng';
-    cb.addEventListener('click', function () {
-      document.getElementById('centerPopup').classList.add('hidden');
-    });
+    cb.addEventListener('click', function () { document.getElementById('centerPopup').classList.add('hidden'); });
     actions.appendChild(cb);
     document.getElementById('centerPopup').classList.remove('hidden');
   }
 
-  // Countdown Timer
   function startCountdown() {
     var target = new Date((window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.startDateIso) || '2027-01-05T20:00:00+07:00').getTime();
     function tick() {
       var diff = Math.max(0, target - Date.now());
-      var d = Math.floor(diff / 86400000);
-      var h = Math.floor((diff % 86400000) / 3600000);
-      var m = Math.floor((diff % 3600000) / 60000);
-      var s = Math.floor((diff % 60000) / 1000);
-      document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
-      document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
-      document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
-      document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+      document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      document.getElementById('cdSecs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
     }
-    tick();
-    setInterval(tick, 1000);
+    tick(); setInterval(tick, 1000);
   }
 
-  // Parse Referral (Supports both Ambassador IDs & Participant Ticket Codes)
+  function renderPublicLessons() {
+    var grid = document.getElementById('publicLessonsGrid');
+    if (!lessonsData.length) return;
+    grid.innerHTML = lessonsData.map(function (ls) {
+      return '<div class="rounded-2xl border border-sky-200 p-6 shadow-sm hover:shadow-md transition bg-[#F7FBFF]">' +
+        '<div class="inline-block ocean-panel text-[#F5DC89] text-xs font-extrabold px-3 py-1 rounded-full mb-3">BUỔI ' + ls.buoi + (ls.ngay ? ' • ' + ls.ngay : '') + '</div>' +
+        '<h3 class="text-lg font-extrabold text-[#00338D] mb-2">' + escHtml(ls.tieuDe) + '</h3>' +
+        '<p class="text-sm text-slate-600 leading-relaxed">' + escHtml(ls.tomTat) + '</p></div>';
+    }).join('');
+  }
+
   function initReferralTracking() {
     var params = new URLSearchParams(window.location.search);
     var group = (params.get('group') || '').toUpperCase();
     var amb = (params.get('amb') || '').toUpperCase();
     var ref = params.get('ref') || '';
-
     var combined = window.location.pathname + ' ' + window.location.hash + ' ' + ref;
     var m = combined.match(/(\d{2}GEMS)\/([A-Z0-9-]{4,18})(?:\/ref=([^/?#\s]*))?/i);
-    if (m) {
-      group = group || m[1].toUpperCase();
-      amb = amb || m[2].toUpperCase();
-      if (m[3]) ref = decodeURIComponent(m[3]);
-    }
-
+    if (m) { group = group || m[1].toUpperCase(); amb = amb || m[2].toUpperCase(); if (m[3]) ref = decodeURIComponent(m[3]); }
     if (group || amb || ref) {
-      sessionStorage.setItem('gems_ref_group', group);
-      sessionStorage.setItem('gems_ref_amb', amb);
-      sessionStorage.setItem('gems_ref_tag', ref);
+      sessionStorage.setItem('gems_ref_group', group); sessionStorage.setItem('gems_ref_amb', amb); sessionStorage.setItem('gems_ref_tag', ref);
     } else {
-      group = sessionStorage.getItem('gems_ref_group') || '';
-      amb = sessionStorage.getItem('gems_ref_amb') || '';
-      ref = sessionStorage.getItem('gems_ref_tag') || '';
+      group = sessionStorage.getItem('gems_ref_group') || ''; amb = sessionStorage.getItem('gems_ref_amb') || ''; ref = sessionStorage.getItem('gems_ref_tag') || '';
     }
-
     if (amb) {
       document.getElementById('maNguoiMoi').value = amb;
       if (group) document.getElementById('maNhomTong').value = group;
       document.getElementById('chuoiRef').value = [group, amb, ref].filter(Boolean).join('/');
-      updateReferralBanner(amb, '');
+      renderReferralBanner(amb, '', inferRoleLabel(amb, ''));
     }
   }
 
-  function updateReferralBanner(ambCode, ambName) {
-    if (!ambCode) return;
-    var banner = document.getElementById('referralBanner');
-    var disp = document.getElementById('refAmbDisplay');
-    disp.textContent = ambName ? (ambName + ' (' + ambCode + ')') : ambCode;
-    banner.classList.remove('hidden');
+  function inferRoleLabel(code, rawRole) {
+    var r = removeVietnameseTones(rawRole || '');
+    if (r.indexOf('dai su') >= 0) return 'ĐẠI SỨ';
+    if (r.indexOf('su gia') >= 0) return 'SỨ GIẢ';
+    if (r.indexOf('cong su') >= 0) return 'CỘNG SỰ';
+    if (r.indexOf('hoc vien') >= 0 || r.indexOf('nhan duyen') >= 0) return 'HỌC VIÊN';
+    var c = String(code || '').toUpperCase();
+    if (/DS\d*$/.test(c)) return 'ĐẠI SỨ';
+    if (/SG\d*$/.test(c)) return 'SỨ GIẢ';
+    if (/CS\d*$/.test(c)) return 'CỘNG SỰ';
+    return 'HỌC VIÊN';
+  }
+
+  function renderReferralBanner(code, fullName, roleLabel) {
+    if (!code) return;
+    document.getElementById('refAmbName').textContent = fullName || code;
+    document.getElementById('refAmbRoleBadge').textContent = roleLabel || inferRoleLabel(code, '');
+    document.getElementById('refAmbCodeBadge').textContent = 'DDKH - ' + code;
+    document.getElementById('referralBanner').classList.remove('hidden');
   }
 
   function resolveReferralName() {
@@ -564,78 +636,40 @@
     var found = ambassadors.find(function (a) { return a.maGoc === ambCode; });
     if (found) {
       document.getElementById('tenNguoiMoi').value = found.fullName;
-      if (!document.getElementById('maNhomTong').value && found.maNhomTong) {
-        document.getElementById('maNhomTong').value = found.maNhomTong;
-      }
-      updateReferralBanner(found.maGoc, found.fullName);
+      if (!document.getElementById('maNhomTong').value && found.maNhomTong) document.getElementById('maNhomTong').value = found.maNhomTong;
+      renderReferralBanner(found.maGoc, found.fullName, 'ĐẠI SỨ');
       return;
     }
     var foundReg = registeredInviters.find(function (p) { return p.code === ambCode; });
     if (foundReg) {
       document.getElementById('tenNguoiMoi').value = foundReg.fullName;
-      if (!document.getElementById('maNhomTong').value && foundReg.maNhomTong) {
-        document.getElementById('maNhomTong').value = foundReg.maNhomTong;
-      }
-      updateReferralBanner(foundReg.code, foundReg.fullName);
+      if (!document.getElementById('maNhomTong').value && foundReg.maNhomTong) document.getElementById('maNhomTong').value = foundReg.maNhomTong;
+      renderReferralBanner(foundReg.code, foundReg.fullName, inferRoleLabel(foundReg.code, foundReg.role));
     }
-  }
-
-  function safeSwapImg(imgIds, url, updateFavicon) {
-    if (!url) return;
-    var probe = new Image();
-    probe.referrerPolicy = 'no-referrer';
-    probe.onload = function () {
-      imgIds.forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) {
-          el.referrerPolicy = 'no-referrer';
-          el.src = url;
-        }
-      });
-      if (updateFavicon) {
-        var fav = document.getElementById('dynamicFavicon');
-        if (fav) fav.href = url;
-      }
-    };
-    probe.src = url;
-  }
-
-  function applyMedia(media) {
-    if (!media) return;
-    if (media.logoUrl) safeSwapImg(['headerLogo', 'footerLogo'], media.logoUrl, true);
-    if (media.bannerUrl) safeSwapImg(['programBanner'], media.bannerUrl, false);
-    if (media.avatarUrl) safeSwapImg(['speakerAvatar'], media.avatarUrl, false);
   }
 
   function applyPublicData(data, isLive) {
     if (!isLive && window.__GEMS_LIVE_DATA_LOADED) return;
     if (isLive) window.__GEMS_LIVE_DATA_LOADED = true;
-    if (data.media) applyMedia(data.media);
-    if (Array.isArray(data.ambassadors)) {
-      ambassadors = data.ambassadors;
+    if (data.zaloGroupUrl) { zaloGroupUrl = data.zaloGroupUrl; document.getElementById('hubZaloBtn').href = zaloGroupUrl; }
+    if (data.telegramBotUrl) {
+      var tgLink = document.getElementById('botTelegramDirectLink');
+      tgLink.href = data.telegramBotUrl; tgLink.classList.remove('hidden');
     }
-    if (Array.isArray(data.registeredInviters)) {
-      registeredInviters = data.registeredInviters;
-    }
+    if (Array.isArray(data.lessons) && data.lessons.length) { lessonsData = data.lessons; renderPublicLessons(); }
+    if (Array.isArray(data.faq)) faqData = data.faq;
+    if (Array.isArray(data.ambassadors)) ambassadors = data.ambassadors;
+    if (Array.isArray(data.registeredInviters)) registeredInviters = data.registeredInviters;
     resolveReferralName();
-    if (Array.isArray(data.registeredPhoneHashes)) {
-      registeredPhoneHashes = new Set(data.registeredPhoneHashes);
-    }
-    if (Array.isArray(data.registeredEmailHashes)) {
-      registeredEmailHashes = new Set(data.registeredEmailHashes);
-    }
+    if (Array.isArray(data.registeredPhoneHashes)) registeredPhoneHashes = new Set(data.registeredPhoneHashes);
+    if (Array.isArray(data.registeredEmailHashes)) registeredEmailHashes = new Set(data.registeredEmailHashes);
   }
 
   function loadData() {
     var snapUrl = ((window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.snapshotPath) || './data/public_snapshot.json') + '?v=' + Date.now();
-    fetch(snapUrl, { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d) applyPublicData(d, false); })
-      .catch(function () {});
-
+    fetch(snapUrl, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) applyPublicData(d, false); }).catch(function () {});
     var apiUrl = window.GEMS_YEP_API_URL || '';
     if (!apiUrl || apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') >= 0) return;
-
     fetch(apiUrl + '?action=registeredIndex&_t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
@@ -644,217 +678,507 @@
           registeredEmailHashes = new Set(d.registeredEmailHashes || []);
         }
       }).catch(function () {});
-
     fetch(apiUrl + '?action=publicData&_t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d) applyPublicData(d, true); })
-      .catch(function () {});
+      .then(function (d) { if (d) applyPublicData(d, true); }).catch(function () {});
   }
 
-  // Live Autocomplete on Ho va ten
-  var fullNameInput = document.getElementById('fullName');
-  var suggestBox = document.getElementById('ambSuggestBox');
-  var matchedHint = document.getElementById('ambMatchedHint');
-
+  // Autocomplete Ho va ten
+  var fullNameInput = document.getElementById('fullName'), suggestBox = document.getElementById('ambSuggestBox'), matchedHint = document.getElementById('ambMatchedHint');
   fullNameInput.addEventListener('input', function () {
     document.getElementById('maGoc').value = '';
     matchedHint.classList.add('hidden');
     var q = removeVietnameseTones(fullNameInput.value);
-    if (q.length < 2 || !ambassadors.length) {
-      suggestBox.classList.add('hidden');
-      return;
-    }
-    var matches = ambassadors.filter(function (a) {
-      return removeVietnameseTones(a.fullName).indexOf(q) >= 0 || a.maGoc.toLowerCase().indexOf(q) >= 0;
-    }).slice(0, 6);
-
-    if (!matches.length) {
-      suggestBox.classList.add('hidden');
-      return;
-    }
+    if (q.length < 2 || !ambassadors.length) { suggestBox.classList.add('hidden'); return; }
+    var matches = ambassadors.filter(function (a) { return removeVietnameseTones(a.fullName).indexOf(q) >= 0 || a.maGoc.toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
+    if (!matches.length) { suggestBox.classList.add('hidden'); return; }
     suggestBox.innerHTML = matches.map(function (a, idx) {
       return '<button type="button" data-idx="' + idx + '" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 border-b border-slate-100 last:border-0 text-sm">' +
-        '<div class="font-bold text-[#00338D]">' + a.fullName + '</div>' +
-        '<div class="text-xs text-slate-500">Mã gốc: ' + a.maGoc + (a.province ? ' • ' + a.province : '') + '</div>' +
-      '</button>';
+        '<div class="font-bold text-[#00338D]">' + escHtml(a.fullName) + '</div>' +
+        '<div class="text-xs text-slate-500">Mã gốc: ' + escHtml(a.maGoc) + (a.province ? ' • ' + escHtml(a.province) : '') + '</div></button>';
     }).join('');
     suggestBox.classList.remove('hidden');
-
     Array.from(suggestBox.querySelectorAll('button')).forEach(function (btn, i) {
       btn.addEventListener('click', function () {
-        var chosen = matches[i];
-        fullNameInput.value = chosen.fullName;
-        document.getElementById('maGoc').value = chosen.maGoc;
-        if (chosen.maNhomTong) document.getElementById('maNhomTong').value = chosen.maNhomTong;
+        var c = matches[i];
+        fullNameInput.value = c.fullName;
+        document.getElementById('maGoc').value = c.maGoc;
+        if (c.maNhomTong) document.getElementById('maNhomTong').value = c.maNhomTong;
         var provEl = document.getElementById('province');
-        if (!provEl.value.trim() && chosen.province) provEl.value = chosen.province;
-        matchedHint.textContent = 'Đã liên kết hồ sơ Đại sứ: ' + chosen.maGoc;
+        if (!provEl.value.trim() && c.province) provEl.value = c.province;
+        matchedHint.textContent = 'Đã liên kết hồ sơ Đại sứ: ' + c.maGoc;
         matchedHint.classList.remove('hidden');
         suggestBox.classList.add('hidden');
       });
     });
   });
 
-  document.addEventListener('click', function (e) {
-    if (!suggestBox.contains(e.target) && e.target !== fullNameInput) {
-      suggestBox.classList.add('hidden');
-    }
-  });
-
-  // Real-time Duplicate Detection (Phone + Email)
-  var phoneInput = document.getElementById('phone');
-  var emailInput = document.getElementById('email');
-  var phoneErr = document.getElementById('phoneError');
-  var emailErr = document.getElementById('emailError');
-  var phoneTimer = null;
-  var emailTimer = null;
+  // Real-time Validation
+  var phoneInput = document.getElementById('phone'), emailInput = document.getElementById('email');
+  var phoneErr = document.getElementById('phoneError'), emailErr = document.getElementById('emailError'), emailFmtErr = document.getElementById('emailFormatError');
+  var phoneTimer = null, emailTimer = null;
 
   async function validatePhoneDup() {
     var norm = normalizePhone(phoneInput.value);
-    if (norm.length < 9) {
-      phoneDupState = false;
-      phoneInput.classList.remove('border-red-600');
-      phoneErr.classList.add('hidden');
-      return false;
-    }
-    var h = await sha256Hex(norm);
-    phoneDupState = registeredPhoneHashes.has(h);
+    if (norm.length < 9) { phoneDupState = false; phoneInput.classList.remove('border-red-600'); phoneErr.classList.add('hidden'); return false; }
+    phoneDupState = registeredPhoneHashes.has(await sha256Hex(norm));
     phoneInput.classList.toggle('border-red-600', phoneDupState);
     phoneErr.classList.toggle('hidden', !phoneDupState);
     return phoneDupState;
   }
-
-  async function validateEmailDup() {
+  async function validateEmailField() {
     var norm = emailInput.value.trim().toLowerCase();
-    if (!norm || norm.indexOf('@') < 1) {
-      emailDupState = false;
-      emailInput.classList.remove('border-red-600');
-      emailErr.classList.add('hidden');
-      return false;
-    }
-    var h = await sha256Hex(norm);
-    emailDupState = registeredEmailHashes.has(h);
+    if (!norm) { emailDupState = false; emailFmtErr.classList.add('hidden'); emailErr.classList.add('hidden'); emailInput.classList.remove('border-red-600'); return false; }
+    if (!isValidGmail(norm)) { emailFmtErr.classList.remove('hidden'); emailErr.classList.add('hidden'); emailInput.classList.add('border-red-600'); return true; }
+    emailFmtErr.classList.add('hidden');
+    emailDupState = registeredEmailHashes.has(await sha256Hex(norm));
     emailInput.classList.toggle('border-red-600', emailDupState);
     emailErr.classList.toggle('hidden', !emailDupState);
     return emailDupState;
   }
-
-  phoneInput.addEventListener('input', function () {
-    clearTimeout(phoneTimer);
-    phoneTimer = setTimeout(validatePhoneDup, 60);
-  });
+  phoneInput.addEventListener('input', function () { clearTimeout(phoneTimer); phoneTimer = setTimeout(validatePhoneDup, 60); });
   phoneInput.addEventListener('blur', validatePhoneDup);
+  emailInput.addEventListener('input', function () { clearTimeout(emailTimer); emailTimer = setTimeout(validateEmailField, 60); });
+  emailInput.addEventListener('blur', validateEmailField);
 
-  emailInput.addEventListener('input', function () {
-    clearTimeout(emailTimer);
-    emailTimer = setTimeout(validateEmailDup, 60);
+  // Toggle required Su Gia code input
+  var roleSelectEl = document.getElementById('role');
+  var suGiaWrap = document.getElementById('suGiaCodeWrap');
+  var suGiaInput = document.getElementById('suGiaCode');
+  roleSelectEl.addEventListener('change', function () {
+    var isSG = roleSelectEl.value === 'Sứ giả';
+    suGiaWrap.classList.toggle('hidden', !isSG);
+    suGiaInput.required = isSG;
+    if (!isSG) suGiaInput.value = '';
   });
-  emailInput.addEventListener('blur', validateEmailDup);
 
-  // Registration Form Submit
+  // Registration Submit
   document.getElementById('regForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     var pDup = await validatePhoneDup();
-    var eDup = await validateEmailDup();
+    var fullName = fullNameInput.value.trim(), phone = normalizePhone(phoneInput.value);
+    var email = emailInput.value.trim().toLowerCase(), province = document.getElementById('province').value.trim();
+    var roleVal = roleSelectEl.value;
+    var suGiaCode = suGiaInput.value.trim().toUpperCase();
+    if (!fullName || phone.length < 9 || !email || !province) {
+      showPopup('Thiếu thông tin', 'Vui lòng điền đầy đủ Họ và tên, Số điện thoại, Email (@gmail.com) và Tỉnh/Thành phố.');
+      return;
+    }
+    if (roleVal === 'Sứ giả' && !suGiaCode) {
+      suGiaInput.focus();
+      showPopup('Thiếu Mã Sứ giả', 'Khi chọn vai trò <strong>Sứ giả</strong>, bạn vui lòng nhập chính xác <strong>Mã Sứ giả</strong> của mình để hệ thống đồng bộ.');
+      return;
+    }
+    if (!isValidGmail(email)) {
+      emailFmtErr.classList.remove('hidden'); emailInput.classList.add('border-red-600');
+      showPopup('Sai định dạng Email', 'Email bắt buộc phải là địa chỉ chính xác có đuôi <strong>@gmail.com</strong>.');
+      return;
+    }
+    var eDup = await validateEmailField();
     if (pDup || eDup) {
-      showPopup('Tài khoản đã tồn tại!', 'Số điện thoại hoặc Email này đã được đăng ký trước đó. Nếu muốn lấy link mời bạn bè, vui lòng nhấn Đăng nhập.');
+      showPopup('Tài khoản đã tồn tại!', 'Số điện thoại hoặc Email này đã đăng ký trước đó. Vui lòng nhấn Đăng nhập để vào học và tương tác.');
       return;
     }
-
-    var fullName = fullNameInput.value.trim();
-    var phone = normalizePhone(phoneInput.value);
-    var email = emailInput.value.trim().toLowerCase();
-    var province = document.getElementById('province').value.trim();
-    if (!fullName || phone.length < 9 || !province) {
-      showPopup('Thiếu thông tin', 'Vui lòng điền đầy đủ Họ và tên, Số điện thoại và Tỉnh/Thành phố.');
-      return;
-    }
-
     var apiUrl = window.GEMS_YEP_API_URL || '';
     if (!apiUrl || apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') >= 0) {
-      showPopup('Đăng ký thành công (Bản xem trước)', 'Hệ thống đã sẵn sàng kết nối máy chủ để lưu dữ liệu và cấp mã vé tự động.');
+      showPopup('Đăng ký thành công (Bản xem trước)', 'Hệ thống đã sẵn sàng kết nối máy chủ.', [{ label: 'Tham gia nhóm Zalo lớp', href: zaloGroupUrl }]);
       return;
     }
-
-    var submitBtn = document.getElementById('submitBtn');
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Đang gửi thông tin...';
-
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'Đang gửi thông tin...';
     try {
       var res = await fetch(apiUrl, {
         method: 'POST',
         body: JSON.stringify({
-          action: 'register',
-          fullName: fullName,
-          phone: phone,
-          email: email,
-          province: province,
-          role: document.getElementById('role').value,
-          maGoc: document.getElementById('maGoc').value,
-          maNhomTong: document.getElementById('maNhomTong').value,
-          maNguoiMoi: document.getElementById('maNguoiMoi').value,
-          tenNguoiMoi: document.getElementById('tenNguoiMoi').value,
-          chuoiRef: document.getElementById('chuoiRef').value
+          action: 'register', fullName: fullName, phone: phone, email: email, province: province,
+          role: roleVal, maSuGia: suGiaCode, maGoc: document.getElementById('maGoc').value,
+          maNhomTong: document.getElementById('maNhomTong').value, maNguoiMoi: document.getElementById('maNguoiMoi').value,
+          tenNguoiMoi: document.getElementById('tenNguoiMoi').value, chuoiRef: document.getElementById('chuoiRef').value
         })
       });
       var data = await res.json();
       if (data.status === 'duplicate') {
-        if (data.field === 'phone' || data.field === 'both') {
-          phoneInput.classList.add('border-red-600');
-          phoneErr.classList.remove('hidden');
-        }
-        if (data.field === 'email' || data.field === 'both') {
-          emailInput.classList.add('border-red-600');
-          emailErr.classList.remove('hidden');
-        }
         showPopup('Tài khoản đã tồn tại!', 'Thông tin này đã đăng ký với mã vé <strong>' + (data.existingCode || '') + '</strong>.');
       } else if (data.status === 'success') {
         registeredPhoneHashes.add(await sha256Hex(phone));
-        if (email) registeredEmailHashes.add(await sha256Hex(email));
+        registeredEmailHashes.add(await sha256Hex(email));
         var issuedCode = data.maGoc || data.ticketCode;
+        var zUrl = data.zaloGroupUrl || zaloGroupUrl;
         document.getElementById('regForm').reset();
+        suGiaWrap.classList.add('hidden');
         matchedHint.classList.add('hidden');
         showPopup(
           'Đăng ký thành công!',
-          'Chào mừng <strong>' + fullName + '</strong> đến với chương trình Dinh Dưỡng Khoa Học.<br><br>' +
-          'Mã vé của bạn: <strong class="text-lg text-[#0057B8]">' + data.ticketCode + '</strong><br>' +
-          '<span class="text-xs text-slate-600">Bạn có thể dùng Mã vé, Số điện thoại và Họ tên vừa đăng ký để Đăng nhập và tạo link mời nhân duyên khác.</span>',
-          {
-            label: 'Đăng nhập tạo link mời',
-            onClick: function () {
+          'Chào mừng <strong>' + escHtml(fullName) + '</strong> đến với chương trình Dinh Dưỡng Khoa Học.<br><br>' +
+          'Mã vé của bạn: <strong class="text-lg text-[#0057B8]">' + escHtml(data.ticketCode) + '</strong><br>' +
+          '<span class="text-xs text-slate-600">Dành cho học viên đăng ký lần đầu: vui lòng tham gia ngay nhóm Zalo lớp học để nhận lịch Zoom và tài liệu.</span>',
+          [
+            { label: 'Tham gia nhóm Zalo lớp', href: zUrl, cls: 'bg-[#0068FF] text-white text-sm font-bold px-6 py-2.5 rounded-full shadow' },
+            { label: 'Đăng nhập vào học', onClick: function () {
               document.getElementById('loginCode').value = issuedCode;
               document.getElementById('loginPhone').value = phone;
               document.getElementById('loginName').value = fullName;
               document.getElementById('loginModal').classList.remove('hidden');
-            }
-          }
+            }}
+          ]
         );
-      } else {
-        showPopup('Thông báo', data.message || 'Không thể gửi đăng ký lúc này. Vui lòng thử lại.');
-      }
-    } catch (err) {
-      showPopup('Lỗi kết nối', 'Không thể kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại.');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Gửi thông tin';
-    }
+      } else { showPopup('Thông báo', data.message || 'Không thể gửi đăng ký lúc này.'); }
+    } catch (err) { showPopup('Lỗi kết nối', 'Không thể kết nối máy chủ. Vui lòng thử lại.'); }
+    finally { btn.disabled = false; btn.textContent = 'Gửi thông tin'; }
   });
 
-  // Member Login & Invite Portal Logic
-  var loginModal = document.getElementById('loginModal');
-  var inviteModal = document.getElementById('inviteModal');
-  var openLoginBtn = document.getElementById('openLoginBtn');
-  var openPortalBtn = document.getElementById('openPortalBtn');
+  // Hub Tabs
+  var loginModal = document.getElementById('loginModal'), hubSection = document.getElementById('studentHubSection');
+  var openLoginBtn = document.getElementById('openLoginBtn'), openPortalBtn = document.getElementById('openPortalBtn');
 
-  function updateAuthUI() {
-    if (loggedInMember) {
-      openLoginBtn.classList.add('hidden');
-      openPortalBtn.classList.remove('hidden');
-      openPortalBtn.textContent = 'Link mời (' + loggedInMember.code + ')';
-    } else {
-      openLoginBtn.classList.remove('hidden');
-      openPortalBtn.classList.add('hidden');
+  function switchHubTab(tabName) {
+    document.querySelectorAll('.hub-tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+    document.querySelectorAll('.hub-tab-btn').forEach(function (b) {
+      var active = b.getAttribute('data-hub-tab') === tabName;
+      b.className = active
+        ? 'hub-tab-btn btn-ocean-3d text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full'
+        : 'hub-tab-btn bg-[#EAF5FF] text-[#00338D] text-xs sm:text-sm font-bold px-4 py-2 rounded-full';
+    });
+    var map = { leaderboard: 'hubTabLeaderboard', community: 'hubTabCommunity', lessons: 'hubTabLessons', quiz: 'hubTabQuiz', exam: 'hubTabExam', invite: 'hubTabInvite' };
+    document.getElementById(map[tabName]).classList.remove('hidden');
+  }
+  document.querySelectorAll('.hub-tab-btn').forEach(function (b) {
+    b.addEventListener('click', function () { switchHubTab(b.getAttribute('data-hub-tab')); });
+  });
+
+  // Render Golden-Aura Leaderboard & Community Feed
+  function renderLeaderboardAndCommunity() {
+    var top3Box = document.getElementById('leaderboardTop3');
+    var listBox = document.getElementById('leaderboardList');
+    var feedBox = document.getElementById('communityFeed');
+
+    if (!communityMembers.length) {
+      top3Box.innerHTML = '<div class="col-span-3 text-center text-sky-200 text-sm py-4">Bảng Thi Đua đang cập nhật dữ liệu học viên...</div>';
+      listBox.innerHTML = '';
+      feedBox.innerHTML = '<div class="col-span-2 text-center text-slate-500 text-sm py-4">Chưa có hồ sơ học viên hiển thị.</div>';
+      return;
     }
+
+    // Sync own profile preview
+    if (loggedInMember) {
+      var me = communityMembers.find(function (m) { return m.code === loggedInMember.code; });
+      if (me) {
+        var av = me.avatarUrl || './assets/logo_vien_limes_goc.png';
+        document.getElementById('hubMyAvatar').src = av;
+        document.getElementById('myProfileAvatar').src = av;
+        document.getElementById('myProfileName').textContent = me.fullName + ' (' + me.code + ') • ' + me.points + ' điểm';
+        if (me.motto && !document.getElementById('myMottoInput').value) document.getElementById('myMottoInput').value = me.motto;
+      }
+    }
+
+    // Top 3 with Golden Olive Wreath + Animated Golden Aura Glow
+    var top3 = communityMembers.slice(0, 3);
+    top3Box.innerHTML = top3.map(function (m, idx) {
+      var av = m.avatarUrl || './assets/logo_vien_limes_goc.png';
+      var medal = idx === 0 ? 'HẠNG 1 • XUẤT SẮC NHẤT' : (idx === 1 ? 'HẠNG 2 • TIÊN PHONG' : 'HẠNG 3 • NỔI BẬT');
+      return '<div class="rounded-2xl border border-[#F5DC89]/60 bg-white/10 backdrop-blur p-5 text-center flex flex-col items-center">' +
+        '<div class="text-[11px] font-extrabold text-[#FFF3BD] tracking-wider mb-3">' + medal + '</div>' +
+        '<div class="relative w-28 h-28 flex items-center justify-center mb-3">' +
+          '<img src="' + escHtml(av) + '" alt="' + escHtml(m.fullName) + '" class="gold-aura-avatar w-20 h-20 rounded-full object-cover border-2 border-[#FFF3BD]">' +
+          OLIVE_WREATH_SVG +
+        '</div>' +
+        '<div class="font-extrabold text-base text-white">' + escHtml(m.fullName) + '</div>' +
+        '<div class="text-xs text-sky-200 mb-2">' + escHtml(m.role) + (m.province ? ' • ' + escHtml(m.province) : '') + '</div>' +
+        '<div class="inline-block gold-ribbon text-[#002366] text-xs font-extrabold px-4 py-1 rounded-full">' + m.points + ' điểm thi đua</div>' +
+      '</div>';
+    }).join('');
+
+    // Remaining Ranked List (Rank 4+)
+    var rest = communityMembers.slice(3, 15);
+    listBox.innerHTML = rest.map(function (m) {
+      var av = m.avatarUrl || './assets/logo_vien_limes_goc.png';
+      return '<div class="flex items-center justify-between gap-3 bg-white/10 border border-[#D4AF37]/35 rounded-xl px-4 py-2.5">' +
+        '<div class="flex items-center gap-3">' +
+          '<span class="w-7 h-7 rounded-full gold-ribbon text-[#002366] text-xs font-extrabold flex items-center justify-center">' + m.rank + '</span>' +
+          '<img src="' + escHtml(av) + '" class="w-9 h-9 rounded-full object-cover border border-[#F5DC89]">' +
+          '<div><div class="text-sm font-bold text-white">' + escHtml(m.fullName) + '</div><div class="text-[11px] text-sky-200">Ôn tập: ' + m.quizzesDoneCount + ' buổi • Thi: ' + m.examPercent + '%</div></div>' +
+        '</div>' +
+        '<div class="text-sm font-extrabold text-[#FFF3BD]">' + m.points + ' đ</div></div>';
+    }).join('');
+
+    // Social Learning Feed
+    feedBox.innerHTML = communityMembers.map(function (m) {
+      var av = m.avatarUrl || './assets/logo_vien_limes_goc.png';
+      var cmtsHtml = (m.comments || []).map(function (c) {
+        return '<div class="bg-slate-50 rounded-lg px-2.5 py-1.5 text-xs"><strong class="text-[#00338D]">' + escHtml(c.fromName) + ':</strong> ' + escHtml(c.text) + '</div>';
+      }).join('');
+      return '<div class="bg-white border border-sky-200 rounded-2xl p-4 shadow-sm space-y-3">' +
+        '<div class="flex items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-3">' +
+            '<img src="' + escHtml(av) + '" class="w-12 h-12 rounded-full object-cover border-2 border-[#D4AF37]">' +
+            '<div>' +
+              '<div class="font-extrabold text-sm text-[#00338D]">' + escHtml(m.fullName) + ' <span class="text-xs font-semibold text-[#0077CC]">#' + m.rank + '</span></div>' +
+              '<div class="text-xs text-slate-500">' + escHtml(m.role) + (m.province ? ' • ' + escHtml(m.province) : '') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<span class="bg-[#EAF5FF] text-[#0057B8] text-xs font-extrabold px-2.5 py-1 rounded-full">' + m.points + ' điểm</span>' +
+        '</div>' +
+        (m.motto ? '<p class="text-xs italic text-slate-600 bg-[#F7FBFF] rounded-xl px-3 py-2 border border-sky-100">“' + escHtml(m.motto) + '”</p>' : '') +
+        '<div class="flex flex-wrap gap-2 text-[11px] font-bold text-slate-600">' +
+          '<span class="bg-sky-50 px-2.5 py-1 rounded-lg">Ôn tập: ' + m.quizzesDoneCount + ' buổi</span>' +
+          '<span class="bg-sky-50 px-2.5 py-1 rounded-lg">Thi cuối khóa: ' + (m.examPercent ? m.examPercent + '%' : 'Chưa thi') + '</span>' +
+          '<span class="bg-sky-50 px-2.5 py-1 rounded-lg">Nhân duyên mời: ' + m.invitedCount + '</span>' +
+        '</div>' +
+        '<div class="flex flex-wrap items-center gap-2 pt-1 border-t border-sky-100">' +
+          '<button type="button" data-react="heart" data-target="' + m.code + '" class="react-btn text-xs font-bold px-3 py-1.5 rounded-full border ' + (m.myHeart ? 'bg-rose-50 border-rose-400 text-rose-600' : 'bg-white border-sky-200 text-slate-700 hover:bg-rose-50') + '">Thả tim (' + m.hearts + ')</button>' +
+          '<button type="button" data-react="like" data-target="' + m.code + '" class="react-btn text-xs font-bold px-3 py-1.5 rounded-full border ' + (m.myLike ? 'bg-sky-50 border-[#0057B8] text-[#0057B8]' : 'bg-white border-sky-200 text-slate-700 hover:bg-sky-50') + '">Like (' + m.likes + ')</button>' +
+          (m.isBusy && loggedInMember && m.code !== loggedInMember.code ? '<button type="button" data-remind="' + m.code + '" data-name="' + escHtml(m.fullName) + '" class="remind-peer-btn text-xs font-bold px-3 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100">Gửi thư nhắc học</button>' : '') +
+        '</div>' +
+        '<div class="space-y-1.5">' + cmtsHtml + '</div>' +
+        '<form class="comment-form flex gap-2" data-target="' + m.code + '">' +
+          '<input type="text" required placeholder="Viết lời động viên bạn học..." class="flex-1 rounded-full border border-sky-200 px-3 py-1.5 text-xs">' +
+          '<button type="submit" class="bg-[#0057B8] text-white text-xs font-bold px-3.5 py-1.5 rounded-full">Gửi</button>' +
+        '</form>' +
+      '</div>';
+    }).join('');
+
+    // Bind Reactions, Comments & Peer Reminders
+    Array.from(feedBox.querySelectorAll('.react-btn')).forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        if (!loggedInMember) return;
+        var type = btn.getAttribute('data-react'), target = btn.getAttribute('data-target');
+        try {
+          var res = await fetch(window.GEMS_YEP_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'toggleReaction', fromCode: loggedInMember.code, targetCode: target, type: type })
+          });
+          var d = await res.json();
+          if (d.status === 'success') {
+            if (d.active) showPopup('Tương tác thành công!', d.message);
+            loadCommunityData();
+          }
+        } catch (e) {}
+      });
+    });
+
+    Array.from(feedBox.querySelectorAll('.comment-form')).forEach(function (frm) {
+      frm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!loggedInMember) return;
+        var inp = frm.querySelector('input'), txt = inp.value.trim(), target = frm.getAttribute('data-target');
+        if (!txt) return;
+        inp.value = '';
+        try {
+          var res = await fetch(window.GEMS_YEP_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'addComment', fromCode: loggedInMember.code, fromName: loggedInMember.fullName, targetCode: target, text: txt })
+          });
+          var d = await res.json();
+          if (d.status === 'success') {
+            showPopup('Đã gửi bình luận!', d.message);
+            loadCommunityData();
+          }
+        } catch (e) {}
+      });
+    });
+
+    Array.from(feedBox.querySelectorAll('.remind-peer-btn')).forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        if (!loggedInMember) return;
+        var target = btn.getAttribute('data-remind'), tName = btn.getAttribute('data-name');
+        btn.disabled = true; btn.textContent = 'Đang gửi...';
+        try {
+          var res = await fetch(window.GEMS_YEP_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'sendReminder', targetCode: target, senderName: 'Bạn học ' + loggedInMember.fullName })
+          });
+          var d = await res.json();
+          showPopup('Đã gửi thư nhắc nhở ấm áp!', 'Cảm ơn bạn đã đồng hành cùng <strong>' + escHtml(tName) + '</strong> để không ai bị bỏ lại phía sau!');
+        } catch (e) { showPopup('Lỗi kết nối', 'Không thể gửi thư lúc này.'); }
+        finally { btn.disabled = false; btn.textContent = 'Gửi thư nhắc học'; }
+      });
+    });
+  }
+
+  function loadCommunityData() {
+    var apiUrl = window.GEMS_YEP_API_URL || '';
+    if (!loggedInMember || !apiUrl || apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') >= 0) return;
+    fetch(apiUrl + '?action=communityData&viewerCode=' + encodeURIComponent(loggedInMember.code) + '&_t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.status === 'ok') { communityMembers = d.members || []; renderLeaderboardAndCommunity(); }
+      }).catch(function () {});
+  }
+
+  // Avatar Upload (Client-side Resize 360x360 JPEG) & Motto Save
+  document.getElementById('avatarFileInput').addEventListener('change', function (ev) {
+    var file = ev.target.files[0];
+    if (!file || !loggedInMember) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = async function () {
+        var canvas = document.createElement('canvas');
+        var size = 360;
+        canvas.width = size; canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        var minDim = Math.min(img.width, img.height);
+        var sx = (img.width - minDim) / 2, sy = (img.height - minDim) / 2;
+        ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        try {
+          var res = await fetch(window.GEMS_YEP_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'updateProfile', code: loggedInMember.code, fullName: loggedInMember.fullName, avatarBase64: dataUrl })
+          });
+          var d = await res.json();
+          if (d.status === 'success') {
+            document.getElementById('hubMyAvatar').src = dataUrl;
+            document.getElementById('myProfileAvatar').src = dataUrl;
+            showPopup('Cập nhật Avatar thành công!', 'Ảnh đại diện mới của bạn đã được lưu và hiển thị trên Hồ sơ cộng đồng & Bảng Thi Đua.');
+            loadCommunityData();
+          } else { showPopup('Thông báo', d.message || 'Không thể tải ảnh lên.'); }
+        } catch (err) { showPopup('Lỗi kết nối', 'Không thể tải ảnh lúc này.'); }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    ev.target.value = '';
+  });
+
+  document.getElementById('saveMottoBtn').addEventListener('click', async function () {
+    if (!loggedInMember) return;
+    var motto = document.getElementById('myMottoInput').value.trim();
+    try {
+      var res = await fetch(window.GEMS_YEP_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'updateProfile', code: loggedInMember.code, fullName: loggedInMember.fullName, motto: motto })
+      });
+      var d = await res.json();
+      if (d.status === 'success') {
+        showPopup('Đã lưu châm ngôn học tập!', 'Thông điệp của bạn đã xuất hiện trên hồ sơ cộng đồng.');
+        loadCommunityData();
+      }
+    } catch (e) { showPopup('Lỗi kết nối', 'Không thể lưu lúc này.'); }
+  });
+
+  // Lessons, Quiz & Exam
+  function renderHubLessons() {
+    var box = document.getElementById('hubTabLessons');
+    if (!lessonsData.length) { box.innerHTML = '<p class="text-sm text-slate-500">Tài liệu và video các buổi học đang được cập nhật.</p>'; return; }
+    box.innerHTML = lessonsData.map(function (ls) {
+      var embed = toYoutubeEmbed(ls.youtubeUrl);
+      return '<div class="border border-sky-200 rounded-2xl p-4 sm:p-5 bg-[#FAFDFE]">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+          '<div class="font-extrabold text-[#00338D]">Buổi ' + ls.buoi + ': ' + escHtml(ls.tieuDe) + '</div>' +
+          (ls.taiLieuUrl ? '<a href="' + escHtml(ls.taiLieuUrl) + '" target="_blank" rel="noopener noreferrer" class="bg-[#0057B8] text-white text-xs font-bold px-3.5 py-1.5 rounded-full">Tải tài liệu</a>' : '<span class="text-xs text-slate-400">Chưa có tài liệu</span>') +
+        '</div>' +
+        '<p class="text-xs sm:text-sm text-slate-600 mb-3">' + escHtml(ls.tomTat) + '</p>' +
+        (embed ? '<div class="aspect-video rounded-xl overflow-hidden border border-sky-200 bg-black"><iframe src="' + embed + '" class="w-full h-full" frameborder="0" allowfullscreen></iframe></div>' : '<div class="text-xs italic text-slate-500">Video xem lại buổi học sẽ hiển thị tại đây sau khi Giảng viên cập nhật.</div>') +
+      '</div>';
+    }).join('');
+  }
+
+  function renderQuizForSession() {
+    var buoi = Number(document.getElementById('quizSessionSelect').value) || 1;
+    var list = quizzesData.filter(function (q) { return Number(q.buoi) === buoi; });
+    var box = document.getElementById('quizContainer');
+    if (!list.length) { box.innerHTML = '<p class="text-sm text-slate-500">Chưa có câu hỏi ôn tập cho Buổi ' + buoi + '.</p>'; return; }
+    var answeredCorrect = new Set();
+    box.innerHTML = list.map(function (q, idx) {
+      return '<div class="border border-sky-200 rounded-2xl p-4 bg-[#FAFDFE]">' +
+        '<div class="font-bold text-sm text-[#00338D] mb-2">Câu ' + (idx + 1) + ': ' + escHtml(q.cauHoi) + '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' +
+          ['A', 'B', 'C', 'D'].map(function (opt) {
+            var val = q[opt.toLowerCase()];
+            if (!val) return '';
+            return '<button type="button" data-q="' + idx + '" data-opt="' + opt + '" class="quiz-opt-btn text-left px-3 py-2 rounded-xl border border-sky-200 bg-white hover:bg-sky-50 font-semibold">' + opt + '. ' + escHtml(val) + '</button>';
+          }).join('') +
+        '</div><div id="quizFb_' + idx + '" class="hidden mt-2 text-xs font-bold"></div></div>';
+    }).join('');
+    Array.from(box.querySelectorAll('.quiz-opt-btn')).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var qi = Number(btn.getAttribute('data-q')), opt = btn.getAttribute('data-opt'), q = list[qi];
+        var fb = document.getElementById('quizFb_' + qi);
+        fb.classList.remove('hidden');
+        if (opt === q.dapAn) {
+          fb.className = 'mt-2 text-xs font-bold text-emerald-700';
+          fb.textContent = 'Chính xác! ' + (q.giaiThich || '');
+          answeredCorrect.add(qi);
+          if (answeredCorrect.size === list.length && loggedInMember) {
+            fetch(window.GEMS_YEP_API_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'completeQuiz', code: loggedInMember.code, fullName: loggedInMember.fullName, buoi: buoi })
+            }).then(function () { loadCommunityData(); }).catch(function () {});
+            showPopup('Hoàn thành Ôn tập Buổi ' + buoi + '!', 'Chúc mừng bạn đã nắm vững kiến thức Buổi ' + buoi + ' và được cộng <strong>+20 điểm thi đua</strong>!');
+          }
+        } else {
+          fb.className = 'mt-2 text-xs font-bold text-red-600';
+          fb.textContent = 'Chưa đúng. Đáp án đúng là ' + q.dapAn + '. ' + (q.giaiThich || '');
+        }
+      });
+    });
+  }
+  document.getElementById('quizSessionSelect').addEventListener('change', renderQuizForSession);
+
+  function renderFinalExam(myResults) {
+    var hist = document.getElementById('examHistoryBox');
+    if (myResults && myResults.length) {
+      var last = myResults[myResults.length - 1];
+      hist.innerHTML = 'Lần thi gần nhất: <strong>' + last.score + '/' + last.total + ' (' + last.percent + ') – ' + last.passed + '</strong>';
+      hist.classList.remove('hidden');
+    } else { hist.classList.add('hidden'); }
+    var form = document.getElementById('finalExamForm');
+    if (!examData.length) {
+      form.innerHTML = '<p class="text-sm text-slate-500">Đề thi cuối khóa sẽ mở khi Giảng viên cập nhật.</p>';
+      document.getElementById('examSubmitWrap').classList.add('hidden');
+      return;
+    }
+    form.innerHTML = examData.map(function (q, idx) {
+      return '<div class="border border-sky-200 rounded-2xl p-4 bg-[#FAFDFE]">' +
+        '<div class="font-bold text-sm text-[#00338D] mb-2">Câu ' + (idx + 1) + ': ' + escHtml(q.cauHoi) + '</div>' +
+        '<div class="space-y-1.5 text-xs">' +
+          ['A', 'B', 'C', 'D'].map(function (opt) {
+            var val = q[opt.toLowerCase()];
+            if (!val) return '';
+            return '<label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-sky-100 cursor-pointer"><input type="radio" name="exam_' + q.id + '" value="' + opt + '"><span>' + opt + '. ' + escHtml(val) + '</span></label>';
+          }).join('') +
+        '</div></div>';
+    }).join('');
+    document.getElementById('examSubmitWrap').classList.remove('hidden');
+  }
+
+  document.getElementById('submitExamBtn').addEventListener('click', async function () {
+    if (!loggedInMember || !examData.length) return;
+    var answers = {};
+    examData.forEach(function (q) {
+      var checked = document.querySelector('input[name="exam_' + q.id + '"]:checked');
+      answers[q.id] = checked ? checked.value : '';
+    });
+    var btn = document.getElementById('submitExamBtn');
+    btn.disabled = true; btn.textContent = 'Đang chấm điểm...';
+    try {
+      var res = await fetch(window.GEMS_YEP_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'submitExam', code: loggedInMember.code, fullName: loggedInMember.fullName, answers: answers })
+      });
+      var d = await res.json();
+      if (d.status === 'success') {
+        showPopup('Nộp bài thi thành công!', 'Chúc mừng bạn đã hoàn thành Bài thi cuối khóa.<br><br>Điểm số: <strong class="text-lg text-[#0057B8]">' + d.correct + '/' + d.total + ' câu (' + d.percent + '%)</strong><br>Kết quả: <strong class="text-lg text-emerald-700">' + d.passed + '</strong>');
+        loadStudentPortalData();
+        loadCommunityData();
+      }
+    } catch (e) { showPopup('Lỗi kết nối', 'Không thể nộp bài lúc này.'); }
+    finally { btn.disabled = false; btn.textContent = 'Nộp bài thi cuối khóa'; }
+  });
+
+  function loadStudentPortalData() {
+    var apiUrl = window.GEMS_YEP_API_URL || '';
+    if (!loggedInMember || !apiUrl || apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') >= 0) return;
+    fetch(apiUrl + '?action=studentPortalData&code=' + encodeURIComponent(loggedInMember.code) + '&_t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || d.status !== 'ok') return;
+        if (Array.isArray(d.lessons) && d.lessons.length) lessonsData = d.lessons;
+        quizzesData = d.quizzes || [];
+        examData = d.exam || [];
+        renderHubLessons(); renderQuizForSession(); renderFinalExam(d.myResults || []);
+      }).catch(function () {});
   }
 
   function buildMemberInviteUrl() {
@@ -862,70 +1186,41 @@
     var base = window.location.origin + window.location.pathname.replace(/index\.html$/, '');
     if (!base.endsWith('/')) base += '/';
     var tag = document.getElementById('inviteTagInput').value.trim();
-    var refPart = tag || loggedInMember.rootRef || 'moi';
-    return base + loggedInMember.groupCode + '/' + loggedInMember.code + '/ref=' + encodeURIComponent(refPart);
+    return base + loggedInMember.groupCode + '/' + loggedInMember.code + '/ref=' + encodeURIComponent(tag || loggedInMember.rootRef || 'moi');
   }
 
-  function renderInvitePortal() {
-    if (!loggedInMember) return;
-    var roleText = loggedInMember.memberType === 'ambassador' ? 'Đại sứ GEMS' : 'Thành viên đã đăng ký';
-    document.getElementById('portalMemberSummary').textContent =
-      loggedInMember.fullName + ' • ' + loggedInMember.code + ' (' + roleText + ')';
-    document.getElementById('portalInvitedCount').textContent = String(loggedInMember.invitedCount || 0);
-    document.getElementById('generatedLinkText').textContent = buildMemberInviteUrl();
-    document.getElementById('copySuccessMsg').classList.add('hidden');
+  function updateAuthUI() {
+    if (loggedInMember) {
+      openLoginBtn.classList.add('hidden');
+      openPortalBtn.classList.remove('hidden');
+      hubSection.classList.remove('hidden');
+      document.getElementById('hubMemberTitle').textContent = loggedInMember.fullName + ' (' + loggedInMember.code + ')';
+      document.getElementById('portalInvitedCount').textContent = String(loggedInMember.invitedCount || 0);
+      document.getElementById('generatedLinkText').textContent = buildMemberInviteUrl();
+      renderHubLessons();
+      loadStudentPortalData();
+      loadCommunityData();
+    } else {
+      openLoginBtn.classList.remove('hidden');
+      openPortalBtn.classList.add('hidden');
+      hubSection.classList.add('hidden');
+    }
   }
 
-  function restoreSessionLogin() {
-    try {
-      var saved = sessionStorage.getItem('gems_ddkh_member');
-      if (saved) {
-        loggedInMember = JSON.parse(saved);
-        updateAuthUI();
-      }
-    } catch (e) {}
-  }
-
-  openLoginBtn.addEventListener('click', function () {
-    document.getElementById('loginError').classList.add('hidden');
-    loginModal.classList.remove('hidden');
+  openLoginBtn.addEventListener('click', function () { document.getElementById('loginError').classList.add('hidden'); loginModal.classList.remove('hidden'); });
+  document.getElementById('closeLoginBtn').addEventListener('click', function () { loginModal.classList.add('hidden'); });
+  openPortalBtn.addEventListener('click', function () { hubSection.scrollIntoView({ behavior: 'smooth' }); });
+  document.getElementById('hubLogoutBtn').addEventListener('click', function () {
+    loggedInMember = null; sessionStorage.removeItem('gems_ddkh_member'); updateAuthUI();
+    showPopup('Đã đăng xuất', 'Hẹn gặp lại bạn trong các buổi học tiếp theo!');
   });
-  document.getElementById('closeLoginBtn').addEventListener('click', function () {
-    loginModal.classList.add('hidden');
-  });
-
-  openPortalBtn.addEventListener('click', function () {
-    renderInvitePortal();
-    inviteModal.classList.remove('hidden');
-  });
-  document.getElementById('closeInviteBtn').addEventListener('click', function () {
-    inviteModal.classList.add('hidden');
-  });
-  document.getElementById('logoutBtn').addEventListener('click', function () {
-    loggedInMember = null;
-    sessionStorage.removeItem('gems_ddkh_member');
-    updateAuthUI();
-    inviteModal.classList.add('hidden');
-  });
-
   document.getElementById('inviteTagInput').addEventListener('input', function () {
     document.getElementById('generatedLinkText').textContent = buildMemberInviteUrl();
-    document.getElementById('copySuccessMsg').classList.add('hidden');
   });
-
   document.getElementById('copyInviteBtn').addEventListener('click', function () {
     var url = buildMemberInviteUrl();
-    if (!url) return;
-    document.getElementById('generatedLinkText').textContent = url;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(function () {
-        document.getElementById('copySuccessMsg').classList.remove('hidden');
-      }).catch(function () {
-        document.getElementById('copySuccessMsg').classList.remove('hidden');
-      });
-    } else {
-      document.getElementById('copySuccessMsg').classList.remove('hidden');
-    }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+    showPopup('Đã sao chép link mời!', 'Đường dẫn mời nhân duyên của bạn đã được lưu vào bộ nhớ tạm. Hãy chia sẻ ngay qua Zalo hoặc Facebook nhé!');
   });
 
   document.getElementById('loginForm').addEventListener('submit', async function (e) {
@@ -933,67 +1228,73 @@
     var code = document.getElementById('loginCode').value.trim().toUpperCase();
     var phone = normalizePhone(document.getElementById('loginPhone').value);
     var name = document.getElementById('loginName').value.trim();
-    var errEl = document.getElementById('loginError');
-    errEl.classList.add('hidden');
-
-    if (!code || phone.length < 9 || !name) {
-      errEl.textContent = 'Vui lòng nhập đầy đủ Mã số, Số điện thoại và Họ và tên.';
-      errEl.classList.remove('hidden');
-      return;
-    }
-
-    var apiUrl = window.GEMS_YEP_API_URL || '';
-    if (!apiUrl || apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') >= 0) {
-      errEl.textContent = 'Hệ thống chưa được kết nối máy chủ xác thực.';
-      errEl.classList.remove('hidden');
-      return;
-    }
-
-    var btn = document.getElementById('loginSubmitBtn');
-    btn.disabled = true;
-    btn.textContent = 'Đang xác thực...';
-
+    var errEl = document.getElementById('loginError'); errEl.classList.add('hidden');
+    if (!code || phone.length < 9 || !name) { errEl.textContent = 'Vui lòng nhập đầy đủ Mã số, Số điện thoại và Họ và tên.'; errEl.classList.remove('hidden'); return; }
+    var btn = document.getElementById('loginSubmitBtn'); btn.disabled = true; btn.textContent = 'Đang xác thực...';
     try {
-      var res = await fetch(apiUrl, {
+      var res = await fetch(window.GEMS_YEP_API_URL, {
         method: 'POST',
-        body: JSON.stringify({
-          action: 'loginMember',
-          code: code,
-          phone: phone,
-          fullName: name
-        })
+        body: JSON.stringify({ action: 'loginMember', code: code, phone: phone, fullName: name })
       });
       var data = await res.json();
       if (data.status === 'success') {
-        loggedInMember = {
-          memberType: data.memberType,
-          code: data.code,
-          groupCode: data.groupCode,
-          fullName: data.fullName,
-          rootRef: data.rootRef || '',
-          invitedCount: data.invitedCount || 0
-        };
+        loggedInMember = { memberType: data.memberType, code: data.code, groupCode: data.groupCode, fullName: data.fullName, rootRef: data.rootRef || '', invitedCount: data.invitedCount || 0 };
         sessionStorage.setItem('gems_ddkh_member', JSON.stringify(loggedInMember));
-        updateAuthUI();
         loginModal.classList.add('hidden');
-        renderInvitePortal();
-        inviteModal.classList.remove('hidden');
-      } else {
-        errEl.textContent = data.message || 'Thông tin đăng nhập chưa chính xác.';
-        errEl.classList.remove('hidden');
-      }
-    } catch (err) {
-      errEl.textContent = 'Không thể kết nối máy chủ. Vui lòng thử lại.';
-      errEl.classList.remove('hidden');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Đăng nhập';
-    }
+        updateAuthUI();
+        hubSection.scrollIntoView({ behavior: 'smooth' });
+        showPopup('Đăng nhập thành công!', 'Chào mừng <strong>' + escHtml(data.fullName) + '</strong> quay trở lại không gian học tập Dinh Dưỡng Khoa Học!');
+      } else { errEl.textContent = data.message || 'Thông tin đăng nhập chưa chính xác.'; errEl.classList.remove('hidden'); }
+    } catch (err) { errEl.textContent = 'Không thể kết nối máy chủ.'; errEl.classList.remove('hidden'); }
+    finally { btn.disabled = false; btn.textContent = 'Đăng nhập'; }
   });
 
+  // Bot Widget
+  var botPanel = document.getElementById('botPanel'), botMessages = document.getElementById('botMessages');
+  function appendBotMsg(text, isUser) {
+    var d = document.createElement('div');
+    d.className = isUser ? 'ml-auto max-w-[85%] bg-[#0057B8] text-white rounded-2xl px-3 py-2' : 'mr-auto max-w-[90%] bg-white border border-sky-200 text-[#002366] rounded-2xl px-3 py-2 whitespace-pre-line';
+    d.textContent = text;
+    botMessages.appendChild(d);
+    botMessages.scrollTop = botMessages.scrollHeight;
+  }
+  function answerBotQuery(qRaw) {
+    appendBotMsg(qRaw, true);
+    var q = removeVietnameseTones(qRaw);
+    if (q.indexOf('tai lieu') >= 0 || q.indexOf('video') >= 0) {
+      if (lessonsData.length) {
+        var lines = lessonsData.map(function (ls) { return '• Buổi ' + ls.buoi + ': ' + ls.tieuDe + (ls.taiLieuUrl ? (' (' + ls.taiLieuUrl + ')') : ''); });
+        appendBotMsg('Tài liệu khóa học chính thức:\n' + lines.join('\n') + '\n\nHãy Đăng nhập để xem trực tiếp Video YouTube và làm bài ôn tập.', false);
+        return;
+      }
+    }
+    for (var i = 0; i < faqData.length; i++) {
+      var kws = String(faqData[i].tuKhoa || '').split(',');
+      for (var j = 0; j < kws.length; j++) {
+        var kw = removeVietnameseTones(kws[j]);
+        if (kw && q.indexOf(kw) >= 0) { appendBotMsg(faqData[i].traLoi, false); return; }
+      }
+    }
+    appendBotMsg('Bạn có thể hỏi về: Lịch học, Tài liệu, Nhóm Zalo hoặc Giảng viên. Nhấn Đăng nhập để mở Bảng Thi Đua và kho tài liệu nhé!', false);
+  }
+  document.getElementById('toggleBotBtn').addEventListener('click', function () {
+    botPanel.classList.toggle('hidden');
+    if (!botMessages.children.length) appendBotMsg('Xin chào! Tôi là Trợ lý Bot Dinh Dưỡng Khoa Học. Bạn cần hỗ trợ thông tin lịch học, nhóm Zalo hay tài liệu nào?', false);
+  });
+  document.getElementById('closeBotBtn').addEventListener('click', function () { botPanel.classList.add('hidden'); });
+  document.getElementById('botForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var val = document.getElementById('botInput').value.trim();
+    if (!val) return;
+    document.getElementById('botInput').value = '';
+    answerBotQuery(val);
+  });
+  document.querySelectorAll('.bot-quick').forEach(function (b) { b.addEventListener('click', function () { answerBotQuery(b.textContent); }); });
+
+  try { var saved = sessionStorage.getItem('gems_ddkh_member'); if (saved) loggedInMember = JSON.parse(saved); } catch (e) {}
   startCountdown();
   initReferralTracking();
-  restoreSessionLogin();
+  updateAuthUI();
   loadData();
 })();
 </script>

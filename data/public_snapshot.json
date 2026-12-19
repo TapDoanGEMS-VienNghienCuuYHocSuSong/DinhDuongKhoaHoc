@@ -1,10 +1,7 @@
 {
-  "updatedAt": "2026-12-19T10:00:00+07:00",
-  "media": {
-    "logoUrl": "https://lh3.googleusercontent.com/d/1Btb4oFev7LUM0yUxBfPmv6HUaCy3XkRf=w256",
-    "bannerUrl": "https://lh3.googleusercontent.com/d/1z4MKJqMTEi1utx3aZt80O3ducwmAzisB=w1600",
-    "avatarUrl": "https://lh3.googleusercontent.com/d/1NfeYnT29Rp4dRtt3M66nNDPZ3jvyb7PO=w800"
-  },
+  "updatedAt": "2026-12-19T22:00:00+07:00",
+  "zaloGroupUrl": "https://zalo.me/g/desl4ddvaueuohxr3y9q",
+  "telegramBotUrl": "",
   "program": {
     "title": "DINH DƯỠNG KHOA HỌC",
     "subtitle": "CHƯƠNG TRÌNH ĐÀO TẠO KIẾN THỨC DINH DƯỠNG CỘNG ĐỒNG",
@@ -13,6 +10,74 @@
     "dates": "5 – 7 – 12 – 14 – 19 – 21/01/2027",
     "totalRegistered": 0
   },
+  "lessons": [
+    {
+      "buoi": 1,
+      "ngay": "05/01/2027",
+      "tieuDe": "Nền tảng sống và ăn uống cân bằng",
+      "tomTat": "Hiểu đúng về vai trò cốt lõi của dinh dưỡng và nước đối với từng tế bào, thiết lập tư duy ăn uống cân bằng bền vững.",
+      "youtubeUrl": "",
+      "taiLieuUrl": ""
+    },
+    {
+      "buoi": 2,
+      "ngay": "07/01/2027",
+      "tieuDe": "Đa lượng trong mâm cơm người Việt",
+      "tomTat": "Phân tích khoa học nhóm chất đa lượng (Glucid – Lipid – Protein) và cách cân đối tỷ lệ hợp lý ngay trong mâm cơm truyền thống.",
+      "youtubeUrl": "",
+      "taiLieuUrl": ""
+    },
+    {
+      "buoi": 3,
+      "ngay": "12/01/2027",
+      "tieuDe": "Vi chất dinh dưỡng và giữ trọn giá trị khi nấu",
+      "tomTat": "Nhận diện vitamin, khoáng chất thiết yếu và nguyên tắc sơ chế, nấu nướng giúp hạn chế tối đa thất thoát dưỡng chất.",
+      "youtubeUrl": "",
+      "taiLieuUrl": ""
+    },
+    {
+      "buoi": 4,
+      "ngay": "14/01/2027",
+      "tieuDe": "Giải mã thực phẩm chế biến & đọc nhãn thông minh",
+      "tomTat": "Kỹ năng đọc bảng thành phần, nhận diện phụ gia, đường ẩn, chất béo chuyển hóa để trở thành người tiêu dùng tỉnh thức.",
+      "youtubeUrl": "",
+      "taiLieuUrl": ""
+    },
+    {
+      "buoi": 5,
+      "ngay": "19/01/2027",
+      "tieuDe": "Dinh dưỡng phòng bệnh và sức khỏe chuyển hóa",
+      "tomTat": "Ứng dụng dinh dưỡng chủ động trong phòng ngừa và đồng hành cải thiện các vấn đề rối loạn chuyển hóa phổ biến.",
+      "youtubeUrl": "",
+      "taiLieuUrl": ""
+    },
+    {
+      "buoi": 6,
+      "ngay": "21/01/2027",
+      "tieuDe": "Bữa ăn bền vững cho gia đình và cộng đồng",
+      "tomTat": "Xây dựng thực đơn thực tế, tiết kiệm, an toàn cho nhiều thế hệ trong gia đình và lan tỏa lối sống khỏe đến cộng đồng.",
+      "youtubeUrl": "",
+      "taiLieuUrl": ""
+    }
+  ],
+  "faq": [
+    {
+      "tuKhoa": "lịch học,thời gian,mấy giờ,khi nào",
+      "traLoi": "Chương trình học trực tuyến qua Zoom từ 20h00 – 21h30 các ngày 5, 7, 12, 14, 19, 21/01/2027 (6 buổi)."
+    },
+    {
+      "tuKhoa": "giảng viên,cô nguyệt,ai dạy",
+      "traLoi": "Giảng viên chính là PGS.TS Nguyễn Thị Minh Nguyệt – Phó Trưởng khoa Khoa học Sức khỏe, Bộ môn Dinh dưỡng và Khoa học Thực phẩm, Trường Đại học Công nghiệp."
+    },
+    {
+      "tuKhoa": "zalo,nhóm,group",
+      "traLoi": "Nhóm Zalo chính thức của lớp học: https://zalo.me/g/desl4ddvaueuohxr3y9q"
+    },
+    {
+      "tuKhoa": "tài liệu,video,ôn tập,thi",
+      "traLoi": "Học viên vui lòng Đăng nhập bằng Mã số/Mã vé, Số điện thoại và Họ tên để xem lại Video YouTube, tải tài liệu, làm bài ôn tập từng buổi, bài thi cuối khóa và tham gia Bảng thi đua."
+    }
+  ],
   "ambassadors": [],
   "registeredInviters": [],
   "registeredPhoneHashes": [],
