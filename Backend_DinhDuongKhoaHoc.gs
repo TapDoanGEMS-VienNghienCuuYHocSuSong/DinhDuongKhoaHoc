@@ -63,8 +63,8 @@ function handleRegistration_(payload) {
   var tenNguoiMoi = String(payload.tenNguoiMoi || '').trim();
   var chuoiRef = String(payload.chuoiRef || '').trim();
 
-  if (!fullName || !phoneNorm || !emailNorm) {
-    return { status: 'error', message: 'Vui lòng điền đầy đủ Họ và tên, Số điện thoại và Email.' };
+  if (!fullName || !phoneNorm) {
+    return { status: 'error', message: 'Vui lòng điền đầy đủ Họ và tên và Số điện thoại.' };
   }
 
   var phoneDup = false;
@@ -77,7 +77,7 @@ function handleRegistration_(payload) {
       phoneDup = true;
       existingCode = existingCode || String(rows[i][1] || '');
     }
-    if (rEmail && rEmail === emailNorm) {
+    if (emailNorm && rEmail && rEmail === emailNorm) {
       emailDup = true;
       existingCode = existingCode || String(rows[i][1] || '');
     }
@@ -97,7 +97,7 @@ function handleRegistration_(payload) {
   if (!maGoc) {
     for (var m = 0; m < masterList.length; m++) {
       if ((masterList[m].phoneNorm && masterList[m].phoneNorm === phoneNorm) ||
-          (masterList[m].emailNorm && masterList[m].emailNorm === emailNorm)) {
+          (emailNorm && masterList[m].emailNorm && masterList[m].emailNorm === emailNorm)) {
         maGoc = masterList[m].maGoc;
         maNhomTong = maNhomTong || masterList[m].maNhomTong;
         break;
@@ -144,7 +144,7 @@ function handleRegistration_(payload) {
     tenNguoiMoi,
     chuoiRef,
     sha256Hex_(phoneNorm),
-    sha256Hex_(emailNorm)
+    (emailNorm ? sha256Hex_(emailNorm) : '')
   ]);
 
   return {
@@ -234,7 +234,7 @@ function countInvitedBy_(rows, codeUpper) {
 
 function getDriveProjectMedia_() {
   var media = {
-    logoUrl: 'https://lh3.googleusercontent.com/d/19RskMf3R4TgWnVAafChuW32AeP4RCM8B=w256',
+    logoUrl: 'https://lh3.googleusercontent.com/d/1Btb4oFev7LUM0yUxBfPmv6HUaCy3XkRf=w256',
     bannerUrl: 'https://lh3.googleusercontent.com/d/1z4MKJqMTEi1utx3aZt80O3ducwmAzisB=w1600',
     avatarUrl: 'https://lh3.googleusercontent.com/d/1NfeYnT29Rp4dRtt3M66nNDPZ3jvyb7PO=w800'
   };

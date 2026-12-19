@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DINH DƯỠNG KHOA HỌC | Viện Nghiên Cứu Y Học Sự Sống (LIMES)</title>
-  <link id="dynamicFavicon" rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/19RskMf3R4TgWnVAafChuW32AeP4RCM8B=w128">
+  <link id="dynamicFavicon" rel="icon" type="image/png" href="./assets/logo_vien_limes_goc.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Asap:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
@@ -51,10 +51,9 @@
     <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
       <a href="./" class="flex items-center gap-2.5 sm:gap-3 group" title="Về trang chủ">
         <img id="headerLogo"
-          src="https://lh3.googleusercontent.com/d/19RskMf3R4TgWnVAafChuW32AeP4RCM8B=w256"
-          onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=19RskMf3R4TgWnVAafChuW32AeP4RCM8B&sz=w256';"
+          src="./assets/logo_vien_limes_goc.png"
           alt="Logo Viện Nghiên Cứu Y Học Sự Sống (LIMES)"
-          class="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0 transition-transform group-hover:scale-105">
+          class="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full shrink-0 transition-transform group-hover:scale-105">
         <div class="leading-tight">
           <div class="text-xs sm:text-base font-extrabold tracking-wide text-[#00338D] group-hover:text-[#0066CC] transition-colors">
             VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG (LIMES)
@@ -97,8 +96,7 @@
       <!-- Banner Image -->
       <div class="max-w-4xl mx-auto mb-8 rounded-2xl overflow-hidden shadow-xl border-2 border-sky-200 bg-white">
         <img id="programBanner"
-          src="https://lh3.googleusercontent.com/d/1z4MKJqMTEi1utx3aZt80O3ducwmAzisB=w1600"
-          onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1z4MKJqMTEi1utx3aZt80O3ducwmAzisB&sz=w1600';"
+          src="./assets/banner_chuong_trinh.jpg"
           alt="Chương trình Dinh Dưỡng Khoa Học - PGS.TS Nguyễn Thị Minh Nguyệt"
           class="w-full h-auto block">
       </div>
@@ -195,8 +193,7 @@
       <div class="bg-white rounded-3xl shadow-lg border border-sky-200 p-6 sm:p-8 flex flex-col md:flex-row items-center gap-8">
         <div class="w-48 h-48 sm:w-56 sm:h-56 shrink-0 rounded-2xl overflow-hidden border-4 border-[#0094E8] shadow-md bg-sky-50">
           <img id="speakerAvatar"
-            src="https://lh3.googleusercontent.com/d/1NfeYnT29Rp4dRtt3M66nNDPZ3jvyb7PO=w800"
-            onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1NfeYnT29Rp4dRtt3M66nNDPZ3jvyb7PO&sz=w800';"
+            src="./assets/avatar_giang_vien.jpg"
             alt="PGS.TS Nguyễn Thị Minh Nguyệt"
             class="w-full h-full object-cover object-top">
         </div>
@@ -242,8 +239,8 @@
         </div>
 
         <div>
-          <label for="email" class="block text-sm font-bold text-[#00338D] mb-1.5">Email <span class="text-red-600">*</span></label>
-          <input type="email" id="email" name="email" required placeholder="Ví dụ: tenban@gmail.com"
+          <label for="email" class="block text-sm font-bold text-[#00338D] mb-1.5">Email <span class="text-xs font-normal text-slate-500">(không bắt buộc)</span></label>
+          <input type="email" id="email" name="email" placeholder="Ví dụ: tenban@gmail.com (có thể bỏ trống)"
             class="w-full rounded-xl border border-sky-200 bg-white px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
           <p id="emailError" class="hidden text-xs font-bold text-red-600 mt-1">Tài khoản đã tồn tại!</p>
         </div>
@@ -284,8 +281,7 @@
     <div class="max-w-5xl mx-auto px-4 text-center">
       <div class="flex flex-col items-center justify-center mb-5">
         <img id="footerLogo"
-          src="https://lh3.googleusercontent.com/d/19RskMf3R4TgWnVAafChuW32AeP4RCM8B=w256"
-          onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=19RskMf3R4TgWnVAafChuW32AeP4RCM8B&sz=w256';"
+          src="./assets/logo_vien_limes_goc.png"
           alt="Logo LIMES"
           class="w-14 h-14 object-contain bg-white rounded-full p-1 shadow-md mb-3">
         <div class="text-base sm:text-lg font-extrabold tracking-wide">
@@ -584,20 +580,31 @@
     }
   }
 
+  function safeSwapImg(imgIds, url, updateFavicon) {
+    if (!url) return;
+    var probe = new Image();
+    probe.referrerPolicy = 'no-referrer';
+    probe.onload = function () {
+      imgIds.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.referrerPolicy = 'no-referrer';
+          el.src = url;
+        }
+      });
+      if (updateFavicon) {
+        var fav = document.getElementById('dynamicFavicon');
+        if (fav) fav.href = url;
+      }
+    };
+    probe.src = url;
+  }
+
   function applyMedia(media) {
     if (!media) return;
-    if (media.logoUrl) {
-      document.getElementById('headerLogo').src = media.logoUrl;
-      document.getElementById('footerLogo').src = media.logoUrl;
-      var fav = document.getElementById('dynamicFavicon');
-      if (fav) fav.href = media.logoUrl;
-    }
-    if (media.bannerUrl) {
-      document.getElementById('programBanner').src = media.bannerUrl;
-    }
-    if (media.avatarUrl) {
-      document.getElementById('speakerAvatar').src = media.avatarUrl;
-    }
+    if (media.logoUrl) safeSwapImg(['headerLogo', 'footerLogo'], media.logoUrl, true);
+    if (media.bannerUrl) safeSwapImg(['programBanner'], media.bannerUrl, false);
+    if (media.avatarUrl) safeSwapImg(['speakerAvatar'], media.avatarUrl, false);
   }
 
   function applyPublicData(data, isLive) {
@@ -758,8 +765,8 @@
     var phone = normalizePhone(phoneInput.value);
     var email = emailInput.value.trim().toLowerCase();
     var province = document.getElementById('province').value.trim();
-    if (!fullName || phone.length < 9 || !email || !province) {
-      showPopup('Thiếu thông tin', 'Vui lòng điền đầy đủ Họ và tên, Số điện thoại, Email và Tỉnh/Thành phố.');
+    if (!fullName || phone.length < 9 || !province) {
+      showPopup('Thiếu thông tin', 'Vui lòng điền đầy đủ Họ và tên, Số điện thoại và Tỉnh/Thành phố.');
       return;
     }
 
@@ -803,7 +810,7 @@
         showPopup('Tài khoản đã tồn tại!', 'Thông tin này đã đăng ký với mã vé <strong>' + (data.existingCode || '') + '</strong>.');
       } else if (data.status === 'success') {
         registeredPhoneHashes.add(await sha256Hex(phone));
-        registeredEmailHashes.add(await sha256Hex(email));
+        if (email) registeredEmailHashes.add(await sha256Hex(email));
         var issuedCode = data.maGoc || data.ticketCode;
         document.getElementById('regForm').reset();
         matchedHint.classList.add('hidden');
