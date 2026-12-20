@@ -144,6 +144,14 @@
     </div>
   </header>
 
+  <!-- Safe Offline/Maintenance Sync Queue Banner (Chi hien thi khi co du lieu dang cho dong bo) -->
+  <div id="pendingQueueBanner" class="hidden bg-amber-50 border-b-2 border-amber-300 px-4 py-2.5 text-center text-xs sm:text-sm text-amber-900 font-semibold">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-3">
+      <span id="pendingQueueText">Đang có thông tin đăng ký lưu an toàn trên thiết bị, chờ hệ thống đồng bộ...</span>
+      <button type="button" id="syncPendingNowBtn" class="bg-[#0057B8] text-white text-xs font-bold px-4 py-1.5 rounded-full hover:opacity-90">Đồng bộ ngay</button>
+    </div>
+  </div>
+
   <!-- Authenticated Student Learning Hub -->
   <section id="studentHubSection" class="hidden bg-[#F4F9FF] border-b-2 border-sky-200 py-8">
     <div class="max-w-5xl mx-auto px-4">
@@ -212,13 +220,22 @@
                   class="flex-1 rounded-xl border border-sky-200 bg-white px-3.5 py-2 text-sm">
                 <button type="button" id="saveMottoBtn" class="btn-ocean-3d text-white text-xs font-bold px-5 py-2 rounded-xl">Lưu châm ngôn</button>
               </div>
-              <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+              <div class="flex flex-wrap justify-center sm:justify-start items-center gap-2">
                 <label class="btn-ocean-3d text-white text-xs font-bold px-5 py-2 rounded-full cursor-pointer">
                   Chọn tệp ảnh Avatar
                   <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
                 </label>
-                <span class="text-xs text-slate-500 self-center">Ảnh sẽ tự động tối ưu và hiển thị trên Bảng Thi Đua</span>
+                <button type="button" id="confirmNewAvatarBtn" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow">
+                  Xác nhận lưu ảnh mới
+                </button>
+                <button type="button" id="revertPreviewAvatarBtn" class="hidden bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold px-4 py-2 rounded-full">
+                  Quay lại ảnh cũ
+                </button>
+                <button type="button" id="restoreOldProfileBtn" class="bg-slate-100 hover:bg-slate-200 text-[#00338D] border border-sky-200 text-xs font-bold px-4 py-2 rounded-full">
+                  Khôi phục ảnh &amp; thông tin cũ
+                </button>
               </div>
+              <p id="avatarPreviewHint" class="hidden text-xs font-semibold text-amber-700">Bạn đang xem trước ảnh mới. Hãy bấm “Xác nhận lưu ảnh mới” để lưu hoặc “Quay lại ảnh cũ” để hủy.</p>
             </div>
           </div>
 
@@ -394,10 +411,10 @@
         </div>
 
         <div>
-          <label for="email" class="block text-sm font-bold text-[#00338D] mb-1.5">Email (@gmail.com) <span class="text-red-600">*</span></label>
-          <input type="email" id="email" name="email" required placeholder="Ví dụ: tenban@gmail.com"
+          <label for="email" class="block text-sm font-bold text-[#00338D] mb-1.5">Email (@gmail.com) <span class="text-xs font-normal text-slate-500">(Không bắt buộc)</span></label>
+          <input type="email" id="email" name="email" placeholder="Không bắt buộc (Ví dụ: tenban@gmail.com)"
             class="w-full rounded-xl border border-sky-200 bg-white px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
-          <p id="emailFormatError" class="hidden text-xs font-bold text-red-600 mt-1">Vui lòng nhập chính xác địa chỉ Email có đuôi @gmail.com</p>
+          <p id="emailFormatError" class="hidden text-xs font-bold text-red-600 mt-1">Nếu nhập Email, vui lòng nhập đúng định dạng có đuôi @gmail.com</p>
           <p id="emailError" class="hidden text-xs font-bold text-red-600 mt-1">Tài khoản đã tồn tại!</p>
         </div>
 
@@ -537,11 +554,16 @@
       <div class="flex flex-col items-center mb-5">
         <img id="settingsAvatarPreview" src="./assets/logo_vien_limes_goc.png" alt="Avatar cá nhân"
           class="w-24 h-24 rounded-full object-cover border-4 border-[#D4AF37] shadow-md mb-3">
-        <label class="btn-ocean-3d text-white text-xs font-bold px-5 py-2 rounded-full cursor-pointer">
-          Tải ảnh Avatar cá nhân
-          <input type="file" id="settingsAvatarInput" accept="image/*" class="hidden">
-        </label>
-        <span class="text-[11px] text-slate-500 mt-1.5">Thay thế ảnh mặc định bằng ảnh chân dung của bạn</span>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <label class="btn-ocean-3d text-white text-xs font-bold px-5 py-2 rounded-full cursor-pointer">
+            Tải ảnh Avatar cá nhân
+            <input type="file" id="settingsAvatarInput" accept="image/*" class="hidden">
+          </label>
+          <button type="button" id="revertSettingsAvatarBtn" class="hidden bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold px-4 py-2 rounded-full">
+            Quay lại ảnh cũ
+          </button>
+        </div>
+        <span id="settingsAvatarHint" class="text-[11px] text-slate-500 mt-1.5">Chọn ảnh để xem trước — chỉ lưu khi bạn bấm “Lưu thay đổi”</span>
       </div>
 
       <form id="accountSettingsForm" class="space-y-3.5">
@@ -575,9 +597,10 @@
           <label class="block text-xs font-bold text-[#00338D] mb-1">Châm ngôn học tập</label>
           <input type="text" id="setMotto" class="w-full rounded-xl border border-sky-200 px-3.5 py-2 text-sm" placeholder="Chia sẻ mục tiêu sống khỏe của bạn...">
         </div>
-        <div class="flex justify-center gap-3 pt-3">
-          <button type="submit" id="saveAccountBtn" class="btn-ocean-3d text-white text-sm font-bold px-7 py-2.5 rounded-full">Lưu thay đổi</button>
-          <button type="button" id="closeAccountSettingsBtn" class="bg-slate-200 text-slate-800 text-sm font-bold px-6 py-2.5 rounded-full">Đóng</button>
+        <div class="flex flex-wrap justify-center gap-2.5 pt-3">
+          <button type="submit" id="saveAccountBtn" class="btn-ocean-3d text-white text-sm font-bold px-6 py-2.5 rounded-full">Lưu thay đổi</button>
+          <button type="button" id="restoreSettingsOldBtn" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full">Khôi phục bản cũ</button>
+          <button type="button" id="closeAccountSettingsBtn" class="bg-slate-200 text-slate-800 text-sm font-bold px-5 py-2.5 rounded-full">Đóng</button>
         </div>
       </form>
     </div>
@@ -1042,8 +1065,8 @@
     var roleVal = roleSelectEl.value;
     var suGiaCode = suGiaInput.value.trim().toUpperCase();
     var daiSuCode = (daiSuInput.value.trim() || document.getElementById('maGoc').value.trim()).toUpperCase();
-    if (!fullName || phone.length < 9 || !email || !province) {
-      showPopup('Thiếu thông tin', 'Vui lòng điền đầy đủ Họ và tên, Số điện thoại, Email (@gmail.com) và Tỉnh/Thành phố.');
+    if (!fullName || phone.length < 9 || !province) {
+      showPopup('Thiếu thông tin', 'Vui lòng điền đầy đủ Họ và tên, Số điện thoại và Tỉnh/Thành phố.');
       return;
     }
     if (roleVal === 'Đại sứ' && !daiSuCode) {
@@ -1064,9 +1087,9 @@
         return;
       }
     }
-    if (!isValidGmail(email)) {
+    if (email && !isValidGmail(email)) {
       emailFmtErr.classList.remove('hidden'); emailInput.classList.add('border-red-600');
-      showPopup('Sai định dạng Email', 'Email bắt buộc phải là địa chỉ chính xác có đuôi <strong>@gmail.com</strong>.');
+      showPopup('Sai định dạng Email', 'Nếu nhập Email, vui lòng nhập đúng định dạng có đuôi <strong>@gmail.com</strong> (hoặc để trống nếu không dùng).');
       return;
     }
     var eDup = await validateEmailField();
@@ -1081,18 +1104,28 @@
     }
     var btn = document.getElementById('submitBtn');
     btn.disabled = true; btn.textContent = 'Đang gửi thông tin...';
+    var regPayload = {
+      action: 'register', fullName: fullName, phone: phone, email: email, province: province,
+      role: roleVal, maDaiSu: daiSuCode, maSuGia: suGiaCode, maGoc: daiSuCode || document.getElementById('maGoc').value,
+      maNhomTong: document.getElementById('maNhomTong').value, maNguoiMoi: document.getElementById('maNguoiMoi').value,
+      tenNguoiMoi: document.getElementById('tenNguoiMoi').value, chuoiRef: document.getElementById('chuoiRef').value
+    };
     try {
       var res = await fetch(apiUrl, {
         method: 'POST',
-        body: JSON.stringify({
-          action: 'register', fullName: fullName, phone: phone, email: email, province: province,
-          role: roleVal, maDaiSu: daiSuCode, maSuGia: suGiaCode, maGoc: daiSuCode || document.getElementById('maGoc').value,
-          maNhomTong: document.getElementById('maNhomTong').value, maNguoiMoi: document.getElementById('maNguoiMoi').value,
-          tenNguoiMoi: document.getElementById('tenNguoiMoi').value, chuoiRef: document.getElementById('chuoiRef').value
-        })
+        body: JSON.stringify(regPayload)
       });
+      if (!res.ok) throw new Error('HTTP_' + res.status);
       var data = await res.json();
-      if (data.status === 'need_update') {
+      if (data.status === 'queued_retry') {
+        enqueuePendingRecord(regPayload);
+        showPopup(
+          'Đã lưu an toàn vào hàng đợi!',
+          'Hệ thống đang có nhiều lượt đăng ký cùng lúc hoặc đang bảo trì ngắn.<br><br>' +
+          'Thông tin của <strong>' + escHtml(fullName) + '</strong> đã được <strong>bảo toàn trên thiết bị</strong> và sẽ tự động gửi lên Google Sheet ngay khi máy chủ sẵn sàng (bạn không bị mất dữ liệu).',
+          [{ label: 'Tham gia nhóm Zalo lớp trước', href: zaloGroupUrl, cls: 'bg-[#0068FF] text-white text-sm font-bold px-6 py-2.5 rounded-full shadow' }]
+        );
+      } else if (data.status === 'need_update') {
         var updUrlReg = data.updateUrl || (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.ambassadorUpdateUrl) || 'https://tapdoangems-viennghiencuuyhocsusong.github.io/YEP/DaiSu/';
         showPopup(
           'Cần cập nhật thông tin Đại sứ gốc',
@@ -1104,7 +1137,7 @@
         showPopup('Tài khoản đã tồn tại!', 'Thông tin này đã đăng ký với mã vé <strong>' + (data.existingCode || '') + '</strong>.');
       } else if (data.status === 'success') {
         registeredPhoneHashes.add(await sha256Hex(phone));
-        registeredEmailHashes.add(await sha256Hex(email));
+        if (email) registeredEmailHashes.add(await sha256Hex(email));
         var cEl = document.getElementById('publicRegCount'); if (cEl) { var curN = parseInt(cEl.textContent, 10) || 0; cEl.textContent = String(curN + 1); }
         var issuedCode = data.ticketCode || data.maGoc;
         var zUrl = data.zaloGroupUrl || zaloGroupUrl;
@@ -1127,7 +1160,19 @@
           ]
         );
       } else { showPopup('Thông báo', data.message || 'Không thể gửi đăng ký lúc này.'); }
-    } catch (err) { showPopup('Lỗi kết nối', 'Không thể kết nối máy chủ. Vui lòng thử lại.'); }
+    } catch (err) {
+      // Bao toan du lieu khi mang chap chon hoac he thong dang bao tri/cap nhat
+      enqueuePendingRecord(regPayload);
+      document.getElementById('regForm').reset();
+      applyDirectVsReferralRoleMode();
+      matchedHint.classList.add('hidden');
+      showPopup(
+        'Thông tin đã được lưu an toàn!',
+        'Hệ thống hiện đang bảo trì hoặc kết nối tạm gián đoạn.<br><br>' +
+        'Hồ sơ đăng ký của <strong>' + escHtml(fullName) + '</strong> đã được <strong>lưu an toàn trên thiết bị</strong> và sẽ tự động đồng bộ vào Google Sheet ngay khi kết nối ổn định trở lại.',
+        [{ label: 'Tham gia nhóm Zalo lớp trước', href: zaloGroupUrl, cls: 'bg-[#0068FF] text-white text-sm font-bold px-6 py-2.5 rounded-full shadow' }]
+      );
+    }
     finally { btn.disabled = false; btn.textContent = 'Gửi thông tin'; }
   });
 
@@ -1351,14 +1396,26 @@
       }).catch(function () {});
   }
 
-  // Avatar Upload (Client-side Resize 360x360 JPEG) & Motto Save
+  // Avatar Upload with Preview + Confirm + Revert + Restore Previous Profile (v5.5)
+  var pendingProfileAvatar = '', savedProfileAvatarBeforePreview = '';
+
+  function clearProfileAvatarPreview(revertImage) {
+    if (revertImage && savedProfileAvatarBeforePreview) {
+      document.getElementById('myProfileAvatar').src = savedProfileAvatarBeforePreview;
+    }
+    pendingProfileAvatar = '';
+    document.getElementById('confirmNewAvatarBtn').classList.add('hidden');
+    document.getElementById('revertPreviewAvatarBtn').classList.add('hidden');
+    document.getElementById('avatarPreviewHint').classList.add('hidden');
+  }
+
   document.getElementById('avatarFileInput').addEventListener('change', function (ev) {
     var file = ev.target.files[0];
     if (!file || !loggedInMember) return;
     var reader = new FileReader();
     reader.onload = function (e) {
       var img = new Image();
-      img.onload = async function () {
+      img.onload = function () {
         var canvas = document.createElement('canvas');
         var size = 360;
         canvas.width = size; canvas.height = size;
@@ -1366,25 +1423,87 @@
         var minDim = Math.min(img.width, img.height);
         var sx = (img.width - minDim) / 2, sy = (img.height - minDim) / 2;
         ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-        var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-        try {
-          var res = await fetch(window.GEMS_YEP_API_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'updateProfile', code: loggedInMember.code, fullName: loggedInMember.fullName, avatarBase64: dataUrl })
-          });
-          var d = await res.json();
-          if (d.status === 'success') {
-            document.getElementById('hubMyAvatar').src = dataUrl;
-            document.getElementById('myProfileAvatar').src = dataUrl;
-            showPopup('Cập nhật Avatar thành công!', 'Ảnh đại diện mới của bạn đã được lưu và hiển thị trên Hồ sơ cộng đồng và Bảng Thi Đua.');
-            loadCommunityData();
-          } else { showPopup('Thông báo', d.message || 'Không thể tải ảnh lên.'); }
-        } catch (err) { showPopup('Lỗi kết nối', 'Không thể tải ảnh lúc này.'); }
+        if (!pendingProfileAvatar) savedProfileAvatarBeforePreview = document.getElementById('myProfileAvatar').src;
+        pendingProfileAvatar = canvas.toDataURL('image/jpeg', 0.82);
+        document.getElementById('myProfileAvatar').src = pendingProfileAvatar;
+        document.getElementById('confirmNewAvatarBtn').classList.remove('hidden');
+        document.getElementById('revertPreviewAvatarBtn').classList.remove('hidden');
+        document.getElementById('avatarPreviewHint').classList.remove('hidden');
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
     ev.target.value = '';
+  });
+
+  document.getElementById('revertPreviewAvatarBtn').addEventListener('click', function () {
+    clearProfileAvatarPreview(true);
+  });
+
+  document.getElementById('confirmNewAvatarBtn').addEventListener('click', async function () {
+    if (!loggedInMember || !pendingProfileAvatar) return;
+    var btn = this; btn.disabled = true; btn.textContent = 'Đang lưu...';
+    try {
+      var res = await fetch(window.GEMS_YEP_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'updateProfile', code: loggedInMember.code, fullName: loggedInMember.fullName, avatarBase64: pendingProfileAvatar })
+      });
+      var d = await res.json();
+      if (d.status === 'success') {
+        document.getElementById('hubMyAvatar').src = pendingProfileAvatar;
+        document.getElementById('myProfileAvatar').src = pendingProfileAvatar;
+        savedProfileAvatarBeforePreview = pendingProfileAvatar;
+        clearProfileAvatarPreview(false);
+        showPopup('Cập nhật Avatar thành công!', 'Ảnh đại diện mới của bạn đã được lưu (bản ảnh cũ vẫn được giữ trong lịch sử để bạn khôi phục bất cứ lúc nào).');
+        loadCommunityData();
+      } else { showPopup('Thông báo', d.message || 'Không thể tải ảnh lên.'); }
+    } catch (err) { showPopup('Lỗi kết nối', 'Không thể tải ảnh lúc này.'); }
+    finally { btn.disabled = false; btn.textContent = 'Xác nhận lưu ảnh mới'; }
+  });
+
+  async function restorePreviousProfileFromServer() {
+    if (!loggedInMember) return;
+    try {
+      var res = await fetch(window.GEMS_YEP_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'restoreProfile', code: loggedInMember.code, fullName: loggedInMember.fullName })
+      });
+      var d = await res.json();
+      if (d.status === 'success' && d.restored) {
+        var r = d.restored;
+        if (r.fullName) {
+          loggedInMember.fullName = r.fullName;
+          document.getElementById('hubMemberTitle').textContent = r.fullName + ' (' + loggedInMember.code + ')';
+        }
+        if (r.province) loggedInMember.province = r.province;
+        if (r.role) loggedInMember.role = r.role;
+        sessionStorage.setItem('gems_ddkh_member', JSON.stringify(loggedInMember));
+        if (r.avatarUrl) {
+          document.getElementById('hubMyAvatar').src = r.avatarUrl;
+          document.getElementById('myProfileAvatar').src = r.avatarUrl;
+          document.getElementById('settingsAvatarPreview').src = r.avatarUrl;
+        }
+        if (r.motto !== undefined) {
+          document.getElementById('myMottoInput').value = r.motto;
+          document.getElementById('setMotto').value = r.motto;
+        }
+        accModal.classList.add('hidden');
+        showPopup('Khôi phục thành công!', d.message || 'Đã khôi phục lại thông tin và ảnh đại diện cũ của bạn.');
+        loadCommunityData();
+      } else {
+        showPopup('Thông báo', d.message || 'Chưa có bản lưu cũ nào trên hệ thống.');
+      }
+    } catch (err) {
+      showPopup('Lỗi kết nối', 'Không thể kết nối máy chủ để khôi phục lúc này.');
+    }
+  }
+
+  document.getElementById('restoreOldProfileBtn').addEventListener('click', function () {
+    showPopup(
+      'Xác nhận khôi phục bản cũ',
+      'Bạn muốn quay lại <strong>ảnh đại diện và thông tin hồ sơ trước đó</strong>?',
+      [{ label: 'Đồng ý khôi phục', onClick: restorePreviousProfileFromServer }]
+    );
   });
 
   document.getElementById('saveMottoBtn').addEventListener('click', async function () {
@@ -1692,14 +1811,16 @@
 
   // Account Settings Modal Logic
   var accModal = document.getElementById('accountSettingsModal');
-  var pendingSettingsAvatar = '';
+  var pendingSettingsAvatar = '', originalSettingsAvatar = '';
 
   function openAccountSettings() {
     if (!loggedInMember) return;
     pendingSettingsAvatar = '';
     var me = communityMembers.find(function (m) { return m.code === loggedInMember.code; });
     var curAv = (me && me.avatarUrl) || document.getElementById('hubMyAvatar').src || './assets/logo_vien_limes_goc.png';
+    originalSettingsAvatar = curAv;
     document.getElementById('settingsAvatarPreview').src = curAv;
+    document.getElementById('revertSettingsAvatarBtn').classList.add('hidden');
     document.getElementById('setCode').value = loggedInMember.code;
     document.getElementById('setFullName').value = (me && me.fullName) || loggedInMember.fullName || '';
     document.getElementById('setProvince').value = (me && me.province) || loggedInMember.province || '';
@@ -1715,6 +1836,18 @@
   document.getElementById('openAccountSettingsBtn').addEventListener('click', openAccountSettings);
   document.getElementById('hubAvatarBtn').addEventListener('click', openAccountSettings);
   document.getElementById('closeAccountSettingsBtn').addEventListener('click', function () { accModal.classList.add('hidden'); });
+  document.getElementById('revertSettingsAvatarBtn').addEventListener('click', function () {
+    pendingSettingsAvatar = '';
+    document.getElementById('settingsAvatarPreview').src = originalSettingsAvatar || './assets/logo_vien_limes_goc.png';
+    this.classList.add('hidden');
+  });
+  document.getElementById('restoreSettingsOldBtn').addEventListener('click', function () {
+    showPopup(
+      'Xác nhận khôi phục bản cũ',
+      'Bạn muốn lấy lại <strong>ảnh đại diện và thông tin tài khoản trước đó</strong> từ lịch sử lưu trữ?',
+      [{ label: 'Đồng ý khôi phục', onClick: restorePreviousProfileFromServer }]
+    );
+  });
 
   document.getElementById('settingsAvatarInput').addEventListener('change', function (ev) {
     var file = ev.target.files[0];
@@ -1731,6 +1864,7 @@
         ctx.drawImage(img, (img.width - minDim) / 2, (img.height - minDim) / 2, minDim, minDim, 0, 0, size, size);
         pendingSettingsAvatar = canvas.toDataURL('image/jpeg', 0.82);
         document.getElementById('settingsAvatarPreview').src = pendingSettingsAvatar;
+        document.getElementById('revertSettingsAvatarBtn').classList.remove('hidden');
       };
       img.src = e.target.result;
     };
@@ -1808,6 +1942,80 @@
       renderLeaderboardAndCommunity();
     });
   }
+
+
+  // ==================== HANG DOI CHONG MAT DU LIEU (OFFLINE / MAINTENANCE QUEUE) ====================
+  var PENDING_QUEUE_KEY = 'gems_ddkh_pending_queue_v54';
+  var isSyncingPending = false;
+
+  function getPendingQueue() {
+    try { return JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || '[]') || []; } catch (e) { return []; }
+  }
+  function savePendingQueue(arr) {
+    try { localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(arr || [])); } catch (e) {}
+    renderPendingBanner();
+  }
+  function enqueuePendingRecord(payload) {
+    var q = getPendingQueue();
+    var exists = q.some(function (it) { return it.phone === payload.phone && it.action === payload.action; });
+    if (!exists) {
+      payload._queuedAt = new Date().toISOString();
+      q.push(payload);
+      savePendingQueue(q);
+    }
+  }
+  function renderPendingBanner() {
+    var q = getPendingQueue();
+    var banner = document.getElementById('pendingQueueBanner');
+    var txt = document.getElementById('pendingQueueText');
+    if (!banner) return;
+    if (q.length > 0) {
+      txt.textContent = 'Đang bảo toàn ' + q.length + ' hồ sơ đăng ký trên thiết bị — hệ thống sẽ tự động đồng bộ lên Google Sheet ngay khi sẵn sàng.';
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+  async function flushPendingQueue(manualTrigger) {
+    var apiUrl = window.GEMS_YEP_API_URL || '';
+    if (isSyncingPending || !apiUrl || apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') >= 0) return;
+    var q = getPendingQueue();
+    if (!q.length) return;
+    isSyncingPending = true;
+    var remaining = [], syncedResults = [];
+    for (var i = 0; i < q.length; i++) {
+      var item = q[i];
+      try {
+        var res = await fetch(apiUrl, { method: 'POST', body: JSON.stringify(item) });
+        if (!res.ok) throw new Error('HTTP_' + res.status);
+        var d = await res.json();
+        if (d.status === 'success' || d.status === 'duplicate') {
+          syncedResults.push({ fullName: item.fullName, code: d.ticketCode || d.existingCode || '' });
+        } else if (d.status === 'queued_retry') {
+          remaining.push(item);
+        } else {
+          // Loi nghiep vu (vi du sai ma Dai su) -> khong lap vo han
+        }
+      } catch (e) {
+        remaining.push(item);
+      }
+    }
+    savePendingQueue(remaining);
+    isSyncingPending = false;
+    if (syncedResults.length > 0) {
+      var summary = syncedResults.map(function (r) { return '<strong>' + escHtml(r.fullName) + '</strong>' + (r.code ? ' (Mã: ' + escHtml(r.code) + ')' : ''); }).join(', ');
+      showPopup('Đồng bộ dữ liệu thành công!', 'Hồ sơ lưu tạm của ' + summary + ' đã được đồng bộ an toàn vào hệ thống Google Sheet!', [{ label: 'Vào nhóm Zalo lớp', href: zaloGroupUrl, cls: 'bg-[#0068FF] text-white text-sm font-bold px-6 py-2.5 rounded-full shadow' }]);
+      loadData();
+    } else if (manualTrigger && remaining.length > 0) {
+      showPopup('Hệ thống vẫn đang bảo trì', 'Dữ liệu của bạn vẫn đang được giữ an toàn 100% trên thiết bị và sẽ tiếp tục tự đồng bộ sau 30 giây.');
+    }
+  }
+  var syncNowBtn = document.getElementById('syncPendingNowBtn');
+  if (syncNowBtn) syncNowBtn.addEventListener('click', function () { flushPendingQueue(true); });
+  window.addEventListener('online', function () { flushPendingQueue(false); });
+  renderPendingBanner();
+  setTimeout(function () { flushPendingQueue(false); }, 3500);
+  setInterval(function () { flushPendingQueue(false); }, 30000);
 
   startCountdown();
   initReferralTracking();
