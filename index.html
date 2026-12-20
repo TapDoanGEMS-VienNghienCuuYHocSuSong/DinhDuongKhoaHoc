@@ -137,7 +137,7 @@
           class="hidden text-xs sm:text-sm font-bold text-[#00338D] bg-[#EAF5FF] border-2 border-[#0094E8] hover:bg-sky-100 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full transition">
           Cổng Học viên
         </button>
-        <a href="#dang-ky" class="btn-ocean-3d text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2 rounded-full">
+        <a href="#dang-ky" class="register-cta-btn btn-ocean-3d text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2 rounded-full">
           Đăng ký
         </a>
       </div>
@@ -323,7 +323,7 @@
       </div>
 
       <div class="flex justify-center">
-        <a href="#dang-ky" class="btn-ocean-3d text-white text-base sm:text-lg font-extrabold px-10 py-4 rounded-full">
+        <a href="#dang-ky" class="register-cta-btn btn-ocean-3d text-white text-base sm:text-lg font-extrabold px-10 py-4 rounded-full">
           Đăng ký tham gia miễn phí
         </a>
       </div>
@@ -456,6 +456,10 @@
           <span class="w-7 h-7 rounded-full bg-[#1877F2] flex items-center justify-center shrink-0 shadow"><svg viewBox="0 0 24 24" class="w-4 h-4 fill-white"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></span>
           <span>Facebook</span>
         </a>
+        <a href="https://gemshealth.com.vn/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-4 py-2 text-sm font-bold transition">
+          <span class="w-7 h-7 rounded-full bg-[#00A86B] flex items-center justify-center shrink-0 shadow"><svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+          <span>gemshealth.com.vn</span>
+        </a>
         <a href="https://gemsgroup.com.vn/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-full px-4 py-2 text-sm font-bold transition">
           <span class="w-7 h-7 rounded-full bg-[#0094E8] flex items-center justify-center shrink-0 shadow"><svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
           <span>gemsgroup.com.vn</span>
@@ -561,6 +565,39 @@
         <div class="flex justify-center gap-3 pt-3">
           <button type="submit" id="saveAccountBtn" class="btn-ocean-3d text-white text-sm font-bold px-7 py-2.5 rounded-full">Lưu thay đổi</button>
           <button type="button" id="closeAccountSettingsBtn" class="bg-slate-200 text-slate-800 text-sm font-bold px-6 py-2.5 rounded-full">Đóng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Ambassador Verification Popup (Triggered when clicking Register from root URL) -->
+  <div id="ambVerifyModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center bg-black/60 p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-[#D4AF37]">
+      <h3 class="text-xl font-extrabold text-center text-[#00338D] mb-2">XÁC MINH THÔNG TIN ĐẠI SỨ</h3>
+      <p class="text-xs text-center text-slate-600 mb-5">
+        Đăng ký trực tiếp tại trang chủ dành cho <strong>Đại sứ</strong>. Vui lòng nhập đúng Mã Đại sứ, Họ và tên và Số điện thoại để xác thực với hệ thống gốc trước khi đăng ký.
+      </p>
+      <form id="ambVerifyForm" class="space-y-4">
+        <div>
+          <label for="vAmbCode" class="block text-sm font-bold text-[#00338D] mb-1">Mã Đại sứ <span class="text-red-600">*</span></label>
+          <input type="text" id="vAmbCode" required placeholder="Ví dụ: 0311DS"
+            class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm uppercase font-bold focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+        </div>
+        <div>
+          <label for="vAmbName" class="block text-sm font-bold text-[#00338D] mb-1">Họ và tên <span class="text-red-600">*</span></label>
+          <input type="text" id="vAmbName" required placeholder="Nhập đúng họ và tên Đại sứ"
+            class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+        </div>
+        <div>
+          <label for="vAmbPhone" class="block text-sm font-bold text-[#00338D] mb-1">Số điện thoại (Zalo) <span class="text-red-600">*</span></label>
+          <input type="tel" id="vAmbPhone" required placeholder="Nhập số điện thoại đã cập nhật"
+            class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+        </div>
+        <p id="ambVerifyErr" class="hidden text-xs font-bold text-red-600 text-center"></p>
+        <div class="flex justify-center gap-3 pt-2">
+          <button type="submit" id="ambVerifySubmitBtn" class="btn-ocean-3d text-white text-sm font-bold px-7 py-2.5 rounded-full">Xác minh Đại sứ</button>
+          <button type="button" id="closeAmbVerifyBtn" class="bg-slate-200 text-slate-800 text-sm font-bold px-6 py-2.5 rounded-full">Đóng</button>
         </div>
       </form>
     </div>
@@ -707,14 +744,20 @@
     if (m) { group = group || m[1].toUpperCase(); amb = amb || m[2].toUpperCase(); if (m[3]) ref = decodeURIComponent(m[3]); }
     if (group || amb || ref) {
       sessionStorage.setItem('gems_ref_group', group); sessionStorage.setItem('gems_ref_amb', amb); sessionStorage.setItem('gems_ref_tag', ref);
-    } else {
-      group = sessionStorage.getItem('gems_ref_group') || ''; amb = sessionStorage.getItem('gems_ref_amb') || ''; ref = sessionStorage.getItem('gems_ref_tag') || '';
-    }
-    if (amb) {
       document.getElementById('maNguoiMoi').value = amb;
       if (group) document.getElementById('maNhomTong').value = group;
       document.getElementById('chuoiRef').value = [group, amb, ref].filter(Boolean).join('/');
       renderReferralBanner(amb, '', inferRoleLabel(amb, ''));
+    } else {
+      // Truy cap bang duong link goc -> xoa sach vet link moi cu trong sessionStorage
+      sessionStorage.removeItem('gems_ref_group');
+      sessionStorage.removeItem('gems_ref_amb');
+      sessionStorage.removeItem('gems_ref_tag');
+      document.getElementById('maNguoiMoi').value = '';
+      document.getElementById('maNhomTong').value = '';
+      document.getElementById('tenNguoiMoi').value = '';
+      document.getElementById('chuoiRef').value = '';
+      document.getElementById('referralBanner').classList.add('hidden');
     }
   }
 
@@ -891,6 +934,83 @@
   }
 
   roleSelectEl.addEventListener('change', syncRoleFields);
+
+  // Ambassador Verification Popup Logic (when clicking Register from root URL)
+  var ambVerifyModal = document.getElementById('ambVerifyModal');
+  var isRootAmbVerified = false;
+
+  document.querySelectorAll('.register-cta-btn').forEach(function (cta) {
+    cta.addEventListener('click', function (e) {
+      var hasInviter = !!document.getElementById('maNguoiMoi').value.trim();
+      if (!hasInviter && !isRootAmbVerified) {
+        e.preventDefault();
+        document.getElementById('ambVerifyErr').classList.add('hidden');
+        ambVerifyModal.classList.remove('hidden');
+      }
+    });
+  });
+
+  document.getElementById('closeAmbVerifyBtn').addEventListener('click', function () {
+    ambVerifyModal.classList.add('hidden');
+  });
+
+  document.getElementById('ambVerifyForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var code = document.getElementById('vAmbCode').value.trim().toUpperCase();
+    var name = document.getElementById('vAmbName').value.trim();
+    var phone = normalizePhone(document.getElementById('vAmbPhone').value);
+    var errEl = document.getElementById('ambVerifyErr');
+    errEl.classList.add('hidden');
+    if (!code || !name || phone.length < 9) {
+      errEl.textContent = 'Vui lòng nhập đầy đủ Mã Đại sứ, Họ và tên và Số điện thoại.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    var btn = document.getElementById('ambVerifySubmitBtn');
+    btn.disabled = true; btn.textContent = 'Đang xác minh...';
+    try {
+      var res = await fetch(window.GEMS_YEP_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'verifyAmbassador', maDaiSu: code, fullName: name, phone: phone })
+      });
+      var d = await res.json();
+      if (d.status === 'success') {
+        isRootAmbVerified = true;
+        ambVerifyModal.classList.add('hidden');
+        document.getElementById('fullName').value = d.fullName || name;
+        document.getElementById('phone').value = phone;
+        if (d.email) document.getElementById('email').value = d.email;
+        if (d.province) document.getElementById('province').value = d.province;
+        document.getElementById('daiSuCode').value = d.maGoc || code;
+        document.getElementById('maGoc').value = d.maGoc || code;
+        if (d.maNhomTong) document.getElementById('maNhomTong').value = d.maNhomTong;
+        roleSelectEl.value = 'Đại sứ';
+        syncRoleFields();
+        matchedHint.textContent = 'Đã xác minh Đại sứ hợp lệ: ' + (d.maGoc || code);
+        matchedHint.classList.remove('hidden');
+        document.getElementById('dang-ky').scrollIntoView({ behavior: 'smooth' });
+        showPopup('Xác minh Đại sứ thành công!', 'Xin chào Đại sứ <strong>' + escHtml(d.fullName || name) + ' (' + escHtml(d.maGoc || code) + ')</strong>.<br>Thông tin của bạn đã được điền sẵn vào biểu mẫu đăng ký bên dưới.');
+      } else if (d.status === 'need_update') {
+        ambVerifyModal.classList.add('hidden');
+        var updUrlV = d.updateUrl || (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.ambassadorUpdateUrl) || 'https://tapdoangems-viennghiencuuyhocsusong.github.io/YEP/DaiSu/';
+        showPopup(
+          'Cần cập nhật thông tin Đại sứ gốc',
+          (d.message || 'Thông tin Đại sứ chưa khớp hoặc chưa được cập nhật trên hệ thống gốc.') +
+          '<br><br><span class="text-xs text-slate-600">Vui lòng nhấn nút bên dưới để cập nhật lại thông tin chuẩn mới nhất, sau đó quay lại xác minh.</span>',
+          [{ label: 'Cập nhật thông tin Đại sứ', href: updUrlV, cls: 'btn-ocean-3d text-white text-sm font-bold px-6 py-2.5 rounded-full shadow' }]
+        );
+      } else {
+        errEl.textContent = d.message || 'Không thể xác minh lúc này.';
+        errEl.classList.remove('hidden');
+      }
+    } catch (err) {
+      errEl.textContent = 'Không thể kết nối máy chủ. Vui lòng thử lại.';
+      errEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Xác minh Đại sứ';
+    }
+  });
+
 
   // Registration Submit
   document.getElementById('regForm').addEventListener('submit', async function (e) {
