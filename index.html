@@ -222,10 +222,18 @@
             </div>
           </div>
 
-          <!-- Peer Profiles Feed -->
+          <!-- Peer Profiles Feed with Client-Side Search & Pagination (6/page) -->
           <div>
-            <h3 class="text-lg font-extrabold text-[#00338D] mb-3">HỒ SƠ HỌC TẬP CỘNG ĐỒNG LỚP HỌC</h3>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <h3 class="text-lg font-extrabold text-[#00338D]">HỒ SƠ HỌC TẬP CỘNG ĐỒNG LỚP HỌC</h3>
+              <div class="relative w-full sm:w-80">
+                <input type="text" id="communitySearchInput" placeholder="Tìm tên, mã học viên, tỉnh/thành..."
+                  class="w-full rounded-full border-2 border-sky-200 bg-white px-4 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+              </div>
+            </div>
+            <div id="communityCountHint" class="text-xs font-semibold text-slate-500 mb-3"></div>
             <div id="communityFeed" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            <div id="communityPagination" class="flex flex-wrap items-center justify-center gap-2 mt-6"></div>
           </div>
         </div>
 
@@ -479,8 +487,8 @@
     </div>
   </footer>
 
-  <!-- Floating Auto-Reply Assistant with Official Circular Bot Logo -->
-  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+  <!-- Floating Auto-Reply Assistant with Official Circular Bot Logo (Chi hien thi sau khi dang nhap) -->
+  <div id="botFloatContainer" class="hidden fixed bottom-5 right-5 z-50 flex flex-col items-end">
     <div id="botPanel" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border-2 border-[#0094E8] overflow-hidden">
       <div class="ocean-panel text-white px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
@@ -642,6 +650,7 @@
   var zaloGroupUrl = (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.zaloGroupUrl) || 'https://zalo.me/g/desl4ddvaueuohxr3y9q';
   var registeredPhoneHashes = new Set(), registeredEmailHashes = new Set();
   var phoneDupState = false, emailDupState = false, loggedInMember = null;
+  var COMMUNITY_PAGE_SIZE = 6, communityCurrentPage = 1, communitySearchQuery = '';
 
   var OLIVE_WREATH_SVG = '<svg viewBox="0 0 120 120" class="absolute inset-0 w-full h-full pointer-events-none" fill="none" xmlns="http://www.w3.org/2000/svg">' +
     '<defs><linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF3BD"/><stop offset="50%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#9A6B16"/></linearGradient></defs>' +
@@ -1196,8 +1205,26 @@
         '<div class="text-sm font-extrabold text-[#FFF3BD]">' + m.points + ' đ</div></div>';
     }).join('');
 
-    // Social Learning Feed
-    feedBox.innerHTML = communityMembers.map(function (m) {
+    // Social Learning Feed (Client-side Search + 6 profiles/page Pagination -> Zero extra Apps Script calls!)
+    var qNorm = removeVietnameseTones(communitySearchQuery || '');
+    var filteredMembers = qNorm ? communityMembers.filter(function (m) {
+      return removeVietnameseTones(m.fullName + ' ' + m.code + ' ' + m.province + ' ' + m.role).indexOf(qNorm) >= 0;
+    }) : communityMembers;
+
+    var totalPages = Math.max(1, Math.ceil(filteredMembers.length / COMMUNITY_PAGE_SIZE));
+    if (communityCurrentPage > totalPages) communityCurrentPage = totalPages;
+    if (communityCurrentPage < 1) communityCurrentPage = 1;
+    var startIdx = (communityCurrentPage - 1) * COMMUNITY_PAGE_SIZE;
+    var pageMembers = filteredMembers.slice(startIdx, startIdx + COMMUNITY_PAGE_SIZE);
+
+    var hintEl = document.getElementById('communityCountHint');
+    if (hintEl) {
+      hintEl.textContent = qNorm
+        ? ('Tìm thấy ' + filteredMembers.length + ' hồ sơ khớp từ khóa “' + communitySearchQuery + '” (Trang ' + communityCurrentPage + '/' + totalPages + ')')
+        : ('Hiển thị ' + pageMembers.length + ' / ' + filteredMembers.length + ' hồ sơ học viên (Trang ' + communityCurrentPage + '/' + totalPages + ')');
+    }
+
+    feedBox.innerHTML = pageMembers.length ? pageMembers.map(function (m) {
       var av = m.avatarUrl || './assets/logo_vien_limes_goc.png';
       var cmtsHtml = (m.comments || []).map(function (c) {
         return '<div class="bg-slate-50 rounded-lg px-2.5 py-1.5 text-xs"><strong class="text-[#00338D]">' + escHtml(c.fromName) + ':</strong> ' + escHtml(c.text) + '</div>';
@@ -1230,7 +1257,31 @@
           '<button type="submit" class="bg-[#0057B8] text-white text-xs font-bold px-3.5 py-1.5 rounded-full">Gửi</button>' +
         '</form>' +
       '</div>';
-    }).join('');
+    }).join('') : '<div class="col-span-2 text-center text-slate-500 text-sm py-8 bg-slate-50 rounded-2xl border border-dashed border-sky-200">Không tìm thấy hồ sơ học viên nào phù hợp với từ khóa tìm kiếm.</div>';
+
+    // Render Pagination Buttons
+    var pagBox = document.getElementById('communityPagination');
+    if (pagBox) {
+      if (totalPages <= 1) {
+        pagBox.innerHTML = '';
+      } else {
+        var btns = [];
+        btns.push('<button type="button" data-page="' + (communityCurrentPage - 1) + '" ' + (communityCurrentPage === 1 ? 'disabled ' : '') + 'class="pag-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-sky-200 ' + (communityCurrentPage === 1 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-white text-[#00338D] hover:bg-sky-50') + '">← Trước</button>');
+        for (var pg = 1; pg <= totalPages; pg++) {
+          btns.push('<button type="button" data-page="' + pg + '" class="pag-btn px-3.5 py-1.5 rounded-full text-xs font-bold border ' + (pg === communityCurrentPage ? 'btn-ocean-3d text-white border-[#0057B8]' : 'bg-white text-[#00338D] border-sky-200 hover:bg-sky-50') + '">' + pg + '</button>');
+        }
+        btns.push('<button type="button" data-page="' + (communityCurrentPage + 1) + '" ' + (communityCurrentPage === totalPages ? 'disabled ' : '') + 'class="pag-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-sky-200 ' + (communityCurrentPage === totalPages ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-white text-[#00338D] hover:bg-sky-50') + '">Sau →</button>');
+        pagBox.innerHTML = btns.join('');
+        Array.from(pagBox.querySelectorAll('.pag-btn')).forEach(function (pb) {
+          pb.addEventListener('click', function () {
+            if (pb.disabled) return;
+            communityCurrentPage = parseInt(pb.getAttribute('data-page'), 10) || 1;
+            renderLeaderboardAndCommunity();
+            document.getElementById('hubTabCommunity').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+    }
 
     // Bind Reactions, Comments & Peer Reminders
     Array.from(feedBox.querySelectorAll('.react-btn')).forEach(function (btn) {
@@ -1486,10 +1537,12 @@
   }
 
   function updateAuthUI() {
+    var botFloatEl = document.getElementById('botFloatContainer');
     if (loggedInMember) {
       openLoginBtn.classList.add('hidden');
       openPortalBtn.classList.remove('hidden');
       hubSection.classList.remove('hidden');
+      if (botFloatEl) botFloatEl.classList.remove('hidden');
       document.getElementById('hubMemberTitle').textContent = loggedInMember.fullName + ' (' + loggedInMember.code + ')';
       document.getElementById('portalInvitedCount').textContent = String(loggedInMember.invitedCount || 0);
       document.getElementById('generatedLinkText').textContent = buildMemberInviteUrl();
@@ -1500,6 +1553,8 @@
       openLoginBtn.classList.remove('hidden');
       openPortalBtn.classList.add('hidden');
       hubSection.classList.add('hidden');
+      if (botFloatEl) botFloatEl.classList.add('hidden');
+      var bp = document.getElementById('botPanel'); if (bp) bp.classList.add('hidden');
     }
   }
 
@@ -1602,6 +1657,11 @@
 
   async function answerBotQuery(qRaw) {
     appendBotMsg(qRaw, true);
+    var qSec = removeVietnameseTones(qRaw);
+    if (/(so dien thoai|sdt|cccd|can cuoc|cmnd|email cua|gmail cua|mat khau|xac minh dai su|thong tin dai su|ho so goc)/.test(qSec)) {
+      appendBotMsg('Vì lý do bảo mật thông tin cá nhân, Trợ Lý Dinh Dưỡng không được phép cung cấp các thông tin dùng để xác minh Đại sứ (số điện thoại, email, CCCD hoặc hồ sơ gốc).', false);
+      return;
+    }
     var apiUrl = window.GEMS_YEP_API_URL || '';
     if (!apiUrl || apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') >= 0) {
       appendBotMsg(localBotFallback(qRaw), false);
@@ -1739,6 +1799,15 @@
   document.querySelectorAll('.bot-quick').forEach(function (b) { b.addEventListener('click', function () { answerBotQuery(b.textContent); }); });
 
   try { var saved = sessionStorage.getItem('gems_ddkh_member'); if (saved) loggedInMember = JSON.parse(saved); } catch (e) {}
+
+  var cSearchEl = document.getElementById('communitySearchInput');
+  if (cSearchEl) {
+    cSearchEl.addEventListener('input', function () {
+      communitySearchQuery = cSearchEl.value.trim();
+      communityCurrentPage = 1;
+      renderLeaderboardAndCommunity();
+    });
+  }
 
   startCountdown();
   initReferralTracking();
