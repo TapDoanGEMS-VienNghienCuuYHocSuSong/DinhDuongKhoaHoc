@@ -62,8 +62,8 @@
         </div>
       </div>
 
-      <!-- 3 Upload Modules -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- 4 Upload Modules -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         <div class="bg-white rounded-2xl p-6 shadow-md border border-sky-200 flex flex-col justify-between">
           <div>
             <div class="text-xs font-extrabold uppercase text-[#0057B8] mb-1">MỤC 1</div>
@@ -108,6 +108,22 @@
             <label class="block w-full text-center btn-ocean-3d text-white text-xs font-bold py-2.5 rounded-xl cursor-pointer">
               Chọn tệp cập nhật
               <input type="file" accept=".csv" class="hidden" onchange="handleCsvUpload(event, 'exam')">
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-md border-2 border-[#0094E8]/40 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-extrabold uppercase text-[#0057B8] mb-1">MỤC 4 (MỚI)</div>
+            <h3 class="text-lg font-extrabold text-[#00338D] mb-2">Kho Slide, Sách &amp; Tài liệu mở rộng</h3>
+            <p class="text-xs text-slate-600 mb-4">Cập nhật Slide bài giảng, Video tham khảo, Sách/Ebook, PDF để học viên tự học thêm.</p>
+            <p class="text-xs font-bold text-emerald-700 mb-4">Hiện có: <span id="statResources">0</span> tài liệu</p>
+          </div>
+          <div class="space-y-2.5">
+            <button type="button" onclick="downloadTemplate('resources')" class="w-full bg-[#EAF5FF] text-[#0057B8] border border-[#0094E8] text-xs font-bold py-2.5 rounded-xl hover:bg-sky-100">Tải file mẫu (.csv)</button>
+            <label class="block w-full text-center btn-ocean-3d text-white text-xs font-bold py-2.5 rounded-xl cursor-pointer">
+              Chọn tệp cập nhật
+              <input type="file" accept=".csv" class="hidden" onchange="handleCsvUpload(event, 'resources')">
             </label>
           </div>
         </div>
@@ -178,6 +194,12 @@ window.downloadTemplate = function(type) {
     filename = 'Mau_CauHoi_OnTap.csv';
     csv = 'Buoi,Cau_Hoi,Dap_An_A,Dap_An_B,Dap_An_C,Dap_An_D,Dap_An_Dung,Giai_Thich\n' +
       '1,"Nước chiếm khoảng bao nhiêu % trọng lượng cơ thể người trưởng thành?","20-30%","40-45%","60-70%","90-95%","C","Nước chiếm khoảng 60-70% trọng lượng cơ thể."\n';
+  } else if (type === 'resources') {
+    filename = 'Mau_Kho_TaiLieu_MoRong.csv';
+    csv = 'Ma_Tai_Lieu,Buoi_Hoc,The_Loai,Tieu_De,Mo_Ta,Link_Truy_Cap,Tac_Gia_Nguon\n' +
+      'TL01,"Buổi 1","Slide bài giảng","Slide Buổi 1: Nền tảng sống và ăn uống cân bằng","Slide tóm tắt bài giảng Buổi 1","https://drive.google.com/...","PGS.TS Nguyễn Thị Minh Nguyệt"\n' +
+      'TL02,"Chung","Sách / Ebook","Sách Dinh Dưỡng Khoa Học Gia Đình","Tài liệu đọc thêm chuyên sâu","https://drive.google.com/...","Viện LIMES"\n' +
+      'TL03,"Buổi 2","Video","Video phân tích thực đơn mâm cơm Việt","Video hướng dẫn thực hành","https://www.youtube.com/watch?v=VIDEO_ID","Viện LIMES"\n';
   } else {
     filename = 'Mau_DeThi_CuoiKhoa.csv';
     csv = 'Ma_Cau,Cau_Hoi,Dap_An_A,Dap_An_B,Dap_An_C,Dap_An_D,Dap_An_Dung\n' +
@@ -200,6 +222,7 @@ window.handleCsvUpload = function(ev, type) {
       var r = grid[i];
       if (type === 'lessons') mapped.push({ buoi: r[0], ngay: r[1], tieuDe: r[2], tomTat: r[3], youtubeUrl: r[4], taiLieuUrl: r[5] });
       else if (type === 'quizzes') mapped.push({ buoi: r[0], cauHoi: r[1], a: r[2], b: r[3], c: r[4], d: r[5], dapAn: r[6], giaiThich: r[7] });
+      else if (type === 'resources') mapped.push({ id: r[0], buoi: r[1], theLoai: r[2], tieuDe: r[3], moTa: r[4], link: r[5], nguon: r[6] });
       else mapped.push({ id: r[0], cauHoi: r[1], a: r[2], b: r[3], c: r[4], d: r[5], dapAn: r[6] });
     }
     try {
@@ -212,6 +235,7 @@ window.handleCsvUpload = function(ev, type) {
         if (type === 'lessons') document.getElementById('statLessons').textContent = mapped.length;
         if (type === 'quizzes') document.getElementById('statQuizzes').textContent = mapped.length;
         if (type === 'exam') document.getElementById('statExam').textContent = mapped.length;
+        if (type === 'resources') document.getElementById('statResources').textContent = mapped.length;
         showGvPopup('Cập nhật thành công!', data.message);
       } else {
         showGvPopup('Thông báo lỗi', data.message || 'Không thể cập nhật.');
@@ -264,6 +288,7 @@ document.getElementById('gvLoginForm').addEventListener('submit', async function
       document.getElementById('statLessons').textContent = (data.lessons || []).length;
       document.getElementById('statQuizzes').textContent = (data.quizzes || []).length;
       document.getElementById('statExam').textContent = (data.exam || []).length;
+      document.getElementById('statResources').textContent = (data.resources || []).length;
       document.getElementById('statBusy').textContent = data.busyCount || 0;
       var bl = data.busyLearners || [];
       document.getElementById('busyListBox').innerHTML = bl.length
