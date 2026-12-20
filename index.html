@@ -1097,7 +1097,7 @@
         registeredPhoneHashes.add(await sha256Hex(phone));
         registeredEmailHashes.add(await sha256Hex(email));
         var cEl = document.getElementById('publicRegCount'); if (cEl) { var curN = parseInt(cEl.textContent, 10) || 0; cEl.textContent = String(curN + 1); }
-        var issuedCode = data.maGoc || data.ticketCode;
+        var issuedCode = data.ticketCode || data.maGoc;
         var zUrl = data.zaloGroupUrl || zaloGroupUrl;
         document.getElementById('regForm').reset();
         applyDirectVsReferralRoleMode();
