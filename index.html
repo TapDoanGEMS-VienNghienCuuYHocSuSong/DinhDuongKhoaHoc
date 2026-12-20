@@ -292,20 +292,25 @@
         <img id="programBanner" src="./assets/banner_chuong_trinh.jpg" alt="Chương trình Dinh Dưỡng Khoa Học - PGS.TS Nguyễn Thị Minh Nguyệt" class="w-full h-auto block">
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto mb-8">
-        <div class="ocean-panel text-white rounded-2xl p-5 shadow-lg">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto mb-8">
+        <div class="ocean-panel text-white rounded-2xl p-5 shadow-lg flex flex-col justify-center">
           <div class="text-xs uppercase tracking-widest text-[#F5DC89] font-bold mb-1">THỜI GIAN HỌC TRỰC TUYẾN QUA ZOOM</div>
           <div class="text-2xl font-extrabold">20h00 – 21h30</div>
-          <div class="text-sm sm:text-base font-semibold text-sky-100 mt-1">5 – 7 – 12 – 14 – 19 – 21/01/2027 (6 buổi)</div>
+          <div class="text-sm font-semibold text-sky-100 mt-1">5 – 7 – 12 – 14 – 19 – 21/01/2027 (6 buổi)</div>
         </div>
         <div class="bg-white border-2 border-[#0094E8] rounded-2xl p-5 shadow-lg flex flex-col justify-center">
           <div class="text-xs uppercase tracking-widest text-[#00338D] font-bold mb-2">ĐẾM NGƯỢC ĐẾN BUỔI KHAI GIẢNG</div>
-          <div class="grid grid-cols-4 gap-2 text-center">
-            <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdDays" class="text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[11px] font-semibold text-[#00338D]">Ngày</div></div>
-            <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdHours" class="text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[11px] font-semibold text-[#00338D]">Giờ</div></div>
-            <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdMins" class="text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[11px] font-semibold text-[#00338D]">Phút</div></div>
-            <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdSecs" class="text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[11px] font-semibold text-[#00338D]">Giây</div></div>
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdDays" class="text-lg sm:text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[10px] font-semibold text-[#00338D]">Ngày</div></div>
+            <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdHours" class="text-lg sm:text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[10px] font-semibold text-[#00338D]">Giờ</div></div>
+            <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdMins" class="text-lg sm:text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[10px] font-semibold text-[#00338D]">Phút</div></div>
+            <div class="bg-[#EAF5FF] rounded-lg py-2"><div id="cdSecs" class="text-lg sm:text-xl font-extrabold text-[#0057B8]">00</div><div class="text-[10px] font-semibold text-[#00338D]">Giây</div></div>
           </div>
+        </div>
+        <div class="bg-gradient-to-br from-[#FFFDF5] to-[#FFF6D6] border-2 border-[#D4AF37] rounded-2xl p-5 shadow-lg flex flex-col justify-center items-center">
+          <div class="text-xs uppercase tracking-widest text-[#9A6B16] font-extrabold mb-1">SỐ NGƯỜI ĐÃ ĐĂNG KÝ</div>
+          <div id="publicRegCount" class="text-4xl font-extrabold text-[#00338D] title-gold-shadow leading-none my-1">...</div>
+          <div class="text-xs font-semibold text-[#0057B8]">Học viên đã đăng ký tham gia</div>
         </div>
       </div>
 
@@ -812,6 +817,11 @@
     resolveReferralName();
     if (Array.isArray(data.registeredPhoneHashes)) registeredPhoneHashes = new Set(data.registeredPhoneHashes);
     if (Array.isArray(data.registeredEmailHashes)) registeredEmailHashes = new Set(data.registeredEmailHashes);
+    var cntEl = document.getElementById('publicRegCount');
+    if (cntEl) {
+      var liveCnt = typeof data.totalRegistered === 'number' ? data.totalRegistered : (data.program && typeof data.program.totalRegistered === 'number' ? data.program.totalRegistered : registeredPhoneHashes.size);
+      if (isLive || cntEl.textContent === '...') cntEl.textContent = String(liveCnt || 0);
+    }
   }
 
   function loadData() {
@@ -825,6 +835,8 @@
         if (d && Array.isArray(d.registeredPhoneHashes)) {
           registeredPhoneHashes = new Set(d.registeredPhoneHashes);
           registeredEmailHashes = new Set(d.registeredEmailHashes || []);
+          var cntEl2 = document.getElementById('publicRegCount');
+          if (cntEl2 && typeof d.totalRegistered === 'number') cntEl2.textContent = String(d.totalRegistered);
         }
       }).catch(function () {});
     fetch(apiUrl + '?action=publicData&_t=' + Date.now(), { cache: 'no-store' })
@@ -1084,6 +1096,7 @@
       } else if (data.status === 'success') {
         registeredPhoneHashes.add(await sha256Hex(phone));
         registeredEmailHashes.add(await sha256Hex(email));
+        var cEl = document.getElementById('publicRegCount'); if (cEl) { var curN = parseInt(cEl.textContent, 10) || 0; cEl.textContent = String(curN + 1); }
         var issuedCode = data.maGoc || data.ticketCode;
         var zUrl = data.zaloGroupUrl || zaloGroupUrl;
         document.getElementById('regForm').reset();
@@ -1551,21 +1564,40 @@
     botMessages.scrollTop = botMessages.scrollHeight;
   }
   function localBotFallback(qRaw) {
-    var q = removeVietnameseTones(qRaw);
-    if (q.indexOf('tai lieu') >= 0 || q.indexOf('video') >= 0) {
+    var qLower = String(qRaw || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    var qNoTone = removeVietnameseTones(qRaw);
+    var bestScore = 0, bestAns = '';
+
+    for (var i = 0; i < faqData.length; i++) {
+      var kws = String(faqData[i].tuKhoa || '').split(',');
+      for (var j = 0; j < kws.length; j++) {
+        var kwRaw = String(kws[j] || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        var kwNoTone = removeVietnameseTones(kwRaw);
+        if (!kwNoTone) continue;
+        var score = 0;
+        // 1. Khop chinh xac co dau (uu tien cao nhat, tranh nham "ban" voi "ban/bận")
+        if (kwRaw && (' ' + qLower + ' ').indexOf(' ' + kwRaw + ' ') >= 0) {
+          score = 100 + kwRaw.length * 3;
+        } else if (kwRaw && kwRaw.length >= 4 && qLower.indexOf(kwRaw) >= 0) {
+          score = 80 + kwRaw.length * 2;
+        } else if (kwNoTone.indexOf(' ') >= 0 && (' ' + qNoTone + ' ').indexOf(' ' + kwNoTone + ' ') >= 0) {
+          // 2. Khop cum tu khong dau (tu 2 tu tro len)
+          score = 50 + kwNoTone.length * 2;
+        } else if (kwNoTone.length >= 4 && (' ' + qNoTone + ' ').indexOf(' ' + kwNoTone + ' ') >= 0) {
+          // 3. Khop tu don khong dau >= 4 ky tu (tranh nham tu ngan nhu "ban", "thi")
+          score = 20 + kwNoTone.length;
+        }
+        if (score > bestScore) { bestScore = score; bestAns = faqData[i].traLoi; }
+      }
+    }
+    if (bestScore > 0 && bestAns) return bestAns;
+    if (qNoTone.indexOf('tai lieu') >= 0 || qNoTone.indexOf('video') >= 0) {
       if (lessonsData.length) {
         var lines = lessonsData.map(function (ls) { return '• Buổi ' + ls.buoi + ': ' + cleanDisplayText(ls.tieuDe) + (ls.taiLieuUrl ? (' (' + ls.taiLieuUrl + ')') : ''); });
         return 'Tài liệu khóa học chính thức:\n' + lines.join('\n') + '\n\nHãy Đăng nhập để xem trực tiếp Video YouTube và làm bài ôn tập.';
       }
     }
-    for (var i = 0; i < faqData.length; i++) {
-      var kws = String(faqData[i].tuKhoa || '').split(',');
-      for (var j = 0; j < kws.length; j++) {
-        var kw = removeVietnameseTones(kws[j]);
-        if (kw && q.indexOf(kw) >= 0) return faqData[i].traLoi;
-      }
-    }
-    return 'Bạn có thể hỏi về: Lịch học, Tài liệu, Nhóm Zalo, Giảng viên hoặc kiến thức Dinh Dưỡng Khoa Học nhé!';
+    return 'Bạn có thể hỏi về: Lịch học, Tài liệu, Nhóm Zalo, Cách mời bạn, Đổi Avatar, Giảng viên hoặc kiến thức Dinh Dưỡng Khoa Học nhé!';
   }
 
   async function answerBotQuery(qRaw) {

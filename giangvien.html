@@ -55,6 +55,11 @@
         <div class="text-xs font-bold uppercase text-[#0077CC]">Xin chào Giảng viên</div>
         <h2 id="gvNameDisplay" class="text-2xl font-extrabold text-[#00338D] mt-1">PGS.TS Nguyễn Thị Minh Nguyệt</h2>
         <p class="text-sm text-slate-600 mt-1">Tải file mẫu chuẩn (.csv), mở bằng Excel để điền nội dung và tải lên — hệ thống sẽ tự động nhận diện và đồng bộ ngay lập tức.</p>
+        <div class="mt-4 flex justify-center">
+          <button type="button" id="checkGeminiBtn" class="bg-[#EAF5FF] text-[#0057B8] border border-[#0094E8] text-xs font-bold px-5 py-2 rounded-full hover:bg-sky-100">
+            Kiểm tra kết nối Gemini API (Trợ Lý Dinh Dưỡng)
+          </button>
+        </div>
       </div>
 
       <!-- 3 Upload Modules -->
@@ -274,6 +279,21 @@ document.getElementById('gvLoginForm').addEventListener('submit', async function
     } else { errEl.textContent = data.message || 'Đăng nhập thất bại.'; errEl.classList.remove('hidden'); }
   } catch (err) { errEl.textContent = 'Không thể kết nối máy chủ.'; errEl.classList.remove('hidden'); }
   finally { btn.disabled = false; btn.textContent = 'Đăng nhập'; }
+});
+
+
+document.getElementById('checkGeminiBtn').addEventListener('click', async function() {
+  var btn = this; btn.disabled = true; btn.textContent = 'Đang kiểm tra kết nối Gemini...';
+  try {
+    var res = await fetch(window.GEMS_YEP_API_URL + '?action=checkGemini&_t=' + Date.now(), { cache: 'no-store' });
+    var d = await res.json();
+    if (d.status === 'connected') {
+      showGvPopup('Kết nối Gemini API thành công!', 'Model đang dùng: <strong>' + d.model + '</strong><br>Phản hồi thử nghiệm: <em>' + d.sampleReply + '</em>');
+    } else {
+      showGvPopup('Chưa kết nối được Gemini API', d.message || 'Vui lòng kiểm tra lại GEMINI_API_KEY trong bảng cấu hình.');
+    }
+  } catch (e) { showGvPopup('Lỗi kết nối', 'Không thể gọi máy chủ kiểm tra lúc này.'); }
+  finally { btn.disabled = false; btn.textContent = 'Kiểm tra kết nối Gemini API (Trợ Lý Dinh Dưỡng)'; }
 });
 
 document.getElementById('gvLogoutBtn').addEventListener('click', function() {
