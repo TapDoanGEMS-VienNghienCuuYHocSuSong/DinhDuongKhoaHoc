@@ -405,6 +405,16 @@
             <option value="Học viên Level 3">Học viên Level 3</option>
             <option value="Nhân duyên muốn tìm hiểu khoa học" selected>Nhân duyên muốn tìm hiểu khoa học</option>
           </select>
+          <p id="directAmbNotice" class="hidden text-xs font-semibold text-[#0057B8] bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 mt-2">
+            Đăng ký trực tiếp tại trang chủ dành cho <strong>Đại sứ</strong> xác thực thông tin gốc. Các học viên, Sứ giả, Cộng sự vui lòng đăng ký qua đường dẫn mời của Đại sứ.
+          </p>
+        </div>
+
+        <div id="daiSuCodeWrap" class="hidden">
+          <label for="daiSuCode" class="block text-sm font-bold text-[#00338D] mb-1.5">Mã Đại sứ của bạn <span class="text-red-600">*</span></label>
+          <input type="text" id="daiSuCode" name="daiSuCode" placeholder="Ví dụ: 0311DS"
+            class="w-full rounded-xl border-2 border-[#0094E8] bg-sky-50/40 px-4 py-3 text-base uppercase font-bold focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+          <p class="text-xs text-slate-600 mt-1">Hệ thống sẽ đối chiếu Mã Đại sứ, Họ tên và Số điện thoại với hồ sơ Đại sứ gốc trước khi hoàn tất đăng ký.</p>
         </div>
 
         <div id="suGiaCodeWrap" class="hidden">
@@ -799,6 +809,7 @@
         var c = matches[i];
         fullNameInput.value = c.fullName;
         document.getElementById('maGoc').value = c.maGoc;
+        var dsInp = document.getElementById('daiSuCode'); if (dsInp) dsInp.value = c.maGoc;
         if (c.maNhomTong) document.getElementById('maNhomTong').value = c.maNhomTong;
         var provEl = document.getElementById('province');
         if (!provEl.value.trim() && c.province) provEl.value = c.province;
@@ -837,16 +848,49 @@
   emailInput.addEventListener('input', function () { clearTimeout(emailTimer); emailTimer = setTimeout(validateEmailField, 60); });
   emailInput.addEventListener('blur', validateEmailField);
 
-  // Toggle required Su Gia code input
+  // Toggle required Dai Su / Su Gia code inputs & enforce direct-page Ambassador verification
   var roleSelectEl = document.getElementById('role');
   var suGiaWrap = document.getElementById('suGiaCodeWrap');
   var suGiaInput = document.getElementById('suGiaCode');
-  roleSelectEl.addEventListener('change', function () {
+  var daiSuWrap = document.getElementById('daiSuCodeWrap');
+  var daiSuInput = document.getElementById('daiSuCode');
+  var directAmbNotice = document.getElementById('directAmbNotice');
+
+  function syncRoleFields() {
     var isSG = roleSelectEl.value === 'Sứ giả';
+    var isDS = roleSelectEl.value === 'Đại sứ';
     suGiaWrap.classList.toggle('hidden', !isSG);
     suGiaInput.required = isSG;
     if (!isSG) suGiaInput.value = '';
-  });
+    daiSuWrap.classList.toggle('hidden', !isDS);
+    daiSuInput.required = isDS;
+    if (isDS && !daiSuInput.value && document.getElementById('maGoc').value) {
+      daiSuInput.value = document.getElementById('maGoc').value;
+    }
+  }
+
+  function applyDirectVsReferralRoleMode() {
+    var hasInviter = !!document.getElementById('maNguoiMoi').value.trim();
+    if (!hasInviter) {
+      // Direct registration on homepage -> Ambassador verification required
+      roleSelectEl.value = 'Đại sứ';
+      Array.from(roleSelectEl.options).forEach(function (opt) {
+        opt.hidden = (opt.value !== 'Đại sứ');
+        opt.disabled = (opt.value !== 'Đại sứ');
+      });
+      directAmbNotice.classList.remove('hidden');
+    } else {
+      // Registered via invite link -> show all 7 roles as usual
+      Array.from(roleSelectEl.options).forEach(function (opt) {
+        opt.hidden = false;
+        opt.disabled = false;
+      });
+      directAmbNotice.classList.add('hidden');
+    }
+    syncRoleFields();
+  }
+
+  roleSelectEl.addEventListener('change', syncRoleFields);
 
   // Registration Submit
   document.getElementById('regForm').addEventListener('submit', async function (e) {
@@ -856,8 +900,14 @@
     var email = emailInput.value.trim().toLowerCase(), province = document.getElementById('province').value.trim();
     var roleVal = roleSelectEl.value;
     var suGiaCode = suGiaInput.value.trim().toUpperCase();
+    var daiSuCode = (daiSuInput.value.trim() || document.getElementById('maGoc').value.trim()).toUpperCase();
     if (!fullName || phone.length < 9 || !email || !province) {
       showPopup('Thiếu thông tin', 'Vui lòng điền đầy đủ Họ và tên, Số điện thoại, Email (@gmail.com) và Tỉnh/Thành phố.');
+      return;
+    }
+    if (roleVal === 'Đại sứ' && !daiSuCode) {
+      daiSuInput.focus();
+      showPopup('Thiếu Mã Đại sứ', 'Vui lòng nhập chính xác <strong>Mã Đại sứ</strong> của bạn (ví dụ: 0311DS) để hệ thống xác thực thông tin gốc trước khi đăng ký.');
       return;
     }
     if (roleVal === 'Sứ giả') {
@@ -895,13 +945,21 @@
         method: 'POST',
         body: JSON.stringify({
           action: 'register', fullName: fullName, phone: phone, email: email, province: province,
-          role: roleVal, maSuGia: suGiaCode, maGoc: document.getElementById('maGoc').value,
+          role: roleVal, maDaiSu: daiSuCode, maSuGia: suGiaCode, maGoc: daiSuCode || document.getElementById('maGoc').value,
           maNhomTong: document.getElementById('maNhomTong').value, maNguoiMoi: document.getElementById('maNguoiMoi').value,
           tenNguoiMoi: document.getElementById('tenNguoiMoi').value, chuoiRef: document.getElementById('chuoiRef').value
         })
       });
       var data = await res.json();
-      if (data.status === 'duplicate') {
+      if (data.status === 'need_update') {
+        var updUrlReg = data.updateUrl || (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.ambassadorUpdateUrl) || 'https://tapdoangems-viennghiencuuyhocsusong.github.io/YEP/DaiSu/';
+        showPopup(
+          'Cần cập nhật thông tin Đại sứ gốc',
+          (data.message || 'Thông tin Đại sứ chưa khớp hoặc chưa được cập nhật trên hệ thống gốc.') +
+          '<br><br><span class="text-xs text-slate-600">Vui lòng nhấn nút bên dưới để cập nhật lại thông tin chuẩn mới nhất, sau đó quay lại đăng ký.</span>',
+          [{ label: 'Cập nhật thông tin Đại sứ', href: updUrlReg, cls: 'btn-ocean-3d text-white text-sm font-bold px-6 py-2.5 rounded-full shadow' }]
+        );
+      } else if (data.status === 'duplicate') {
         showPopup('Tài khoản đã tồn tại!', 'Thông tin này đã đăng ký với mã vé <strong>' + (data.existingCode || '') + '</strong>.');
       } else if (data.status === 'success') {
         registeredPhoneHashes.add(await sha256Hex(phone));
@@ -909,7 +967,7 @@
         var issuedCode = data.maGoc || data.ticketCode;
         var zUrl = data.zaloGroupUrl || zaloGroupUrl;
         document.getElementById('regForm').reset();
-        suGiaWrap.classList.add('hidden');
+        applyDirectVsReferralRoleMode();
         matchedHint.classList.add('hidden');
         showPopup(
           'Đăng ký thành công!',
@@ -1532,6 +1590,7 @@
 
   startCountdown();
   initReferralTracking();
+  applyDirectVsReferralRoleMode();
   updateAuthUI();
   loadData();
 })();
