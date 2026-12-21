@@ -1,5 +1,5 @@
-// Cau hinh ket noi he thong GEMS - Vien Nghien Cuu Y Hoc Su Song (v5.7)
-window.GEMS_YEP_API_URL = "https://script.google.com/macros/s/AKfycbztiQW5Rnnf3vkGkuDJmUu10Z_CBSj4sjZJnT9R8rpo9x5NQaDNKIiJopYChRYStaBl/exec";
+// Cau hinh ket noi he thong GEMS - Vien Nghien Cuu Y Hoc Su Song (v5.7 - Google Cloud Run)
+window.GEMS_YEP_API_URL = "https://gems-ddkh-api-112829855860.asia-southeast1.run.app";
 window.GEMS_APP_CONFIG = {
   programCode: "DDKH2027",
   programName: "DINH DUONG KHOA HOC",
