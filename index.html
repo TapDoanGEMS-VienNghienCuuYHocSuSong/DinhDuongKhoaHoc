@@ -262,7 +262,7 @@
           <!-- Peer Profiles Feed with Client-Side Search & Pagination (6/page) -->
           <div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <h3 class="text-lg font-extrabold text-[#00338D]">HỒ SƠ HỌC TẬP CỘNG ĐỒNG LỚP HỌC</h3>
+              <h3 class="text-lg font-extrabold text-[#00338D]">THÀNH VIÊN ĐƯỢC MỜI TỪ LINK CỦA BẠN</h3>
               <div class="relative w-full sm:w-80">
                 <input type="text" id="communitySearchInput" placeholder="Tìm tên, mã học viên, tỉnh/thành..."
                   class="w-full rounded-full border-2 border-sky-200 bg-white px-4 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
@@ -733,7 +733,7 @@
 <script>
 (function () {
   window.__GEMS_LIVE_DATA_LOADED = false;
-  var ambassadors = [], registeredInviters = [], lessonsData = [], resourcesData = [], activeResourceFilter = 'Tất cả', faqData = [], quizzesData = [], examData = [], communityMembers = [];
+  var ambassadors = [], registeredInviters = [], lessonsData = [], resourcesData = [], activeResourceFilter = 'Tất cả', faqData = [], quizzesData = [], examData = [], communityMembers = [], leaderboardMembers = [];
   var zaloGroupUrl = (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.zaloGroupUrl) || 'https://zalo.me/g/desl4ddvaueuohxr3y9q';
   var registeredPhoneHashes = new Set(), registeredEmailHashes = new Set();
   var phoneDupState = false, emailDupState = false, loggedInMember = null;
@@ -1296,7 +1296,8 @@
     }
 
     // Top 3 with Golden Olive Wreath + Animated Golden Aura Glow
-    var top3 = communityMembers.slice(0, 3);
+    var lbList = leaderboardMembers.length ? leaderboardMembers : communityMembers;
+    var top3 = lbList.slice(0, 3);
     top3Box.innerHTML = top3.map(function (m, idx) {
       var av = m.avatarUrl || './assets/logo_vien_limes_goc.png';
       var medal = idx === 0 ? 'HẠNG 1 • XUẤT SẮC NHẤT' : (idx === 1 ? 'HẠNG 2 • TIÊN PHONG' : 'HẠNG 3 • NỔI BẬT');
@@ -1313,7 +1314,7 @@
     }).join('');
 
     // Remaining Ranked List (Rank 4+)
-    var rest = communityMembers.slice(3, 15);
+    var rest = lbList.slice(3, 15);
     listBox.innerHTML = rest.map(function (m) {
       var av = m.avatarUrl || './assets/logo_vien_limes_goc.png';
       return '<div class="flex items-center justify-between gap-3 bg-white/10 border border-[#D4AF37]/35 rounded-xl px-4 py-2.5">' +
@@ -1467,7 +1468,7 @@
     fetch(apiUrl + '?action=communityData&viewerCode=' + encodeURIComponent(loggedInMember.code) + '&_t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (d && d.status === 'ok') { communityMembers = d.members || []; renderLeaderboardAndCommunity(); }
+        if (d && d.status === 'ok') { communityMembers = d.members || []; leaderboardMembers = d.leaderboard || d.members || []; renderLeaderboardAndCommunity(); }
       }).catch(function () {});
   }
 
@@ -1525,8 +1526,9 @@
       });
       var d = await res.json();
       if (d.status === 'success') {
-        document.getElementById('hubMyAvatar').src = pendingProfileAvatar;
-        document.getElementById('myProfileAvatar').src = pendingProfileAvatar;
+        var finalAv = d.avatarUrl || pendingProfileAvatar;
+        document.getElementById('hubMyAvatar').src = finalAv;
+        document.getElementById('myProfileAvatar').src = finalAv;
         savedProfileAvatarBeforePreview = pendingProfileAvatar;
         clearProfileAvatarPreview(false);
         showPopup('Cập nhật Avatar thành công!', 'Ảnh đại diện mới của bạn đã được lưu (bản ảnh cũ vẫn được giữ trong lịch sử để bạn khôi phục bất cứ lúc nào).');

@@ -1,13 +1,13 @@
-// Cau hinh ket noi he thong GEMS - Vien Nghien Cuu Y Hoc Su Song (v5.7 - Google Cloud Run)
+// Cau hinh ket noi he thong GEMS - Vien Nghien Cuu Y Hoc Su Song (v5.8 - Google Cloud Run)
 window.GEMS_YEP_API_URL = "https://gems-ddkh-api-112829855860.asia-southeast1.run.app";
 window.GEMS_APP_CONFIG = {
   programCode: "DDKH2027",
   programName: "DINH DUONG KHOA HOC",
-  version: "5.7.0",
+  version: "5.8.0",
   snapshotPath: "./data/public_snapshot.json",
   startDateIso: "2027-01-05T20:00:00+07:00",
   zaloGroupUrl: "https://zalo.me/g/desl4ddvaueuohxr3y9q",
-  telegramBotUrl: "https://t.me/PVNQBuuTamBot",
+  telegramBotUrl: "",
   ambassadorUpdateUrl: "https://tapdoangems-viennghiencuuyhocsusong.github.io/YEP/DaiSu/",
   instituteWebsiteUrl: "https://gemshealth.com.vn/"
 };
