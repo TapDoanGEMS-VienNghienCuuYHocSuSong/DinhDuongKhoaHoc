@@ -1795,11 +1795,15 @@
 
   function updateAuthUI() {
     var botFloatEl = document.getElementById('botFloatContainer');
+    var regSection = document.getElementById('dang-ky');
+    var regCtas = document.querySelectorAll('.register-cta-btn');
     if (loggedInMember) {
       openLoginBtn.classList.add('hidden');
       openPortalBtn.classList.remove('hidden');
       hubSection.classList.remove('hidden');
       if (botFloatEl) botFloatEl.classList.remove('hidden');
+      if (regSection) regSection.classList.add('hidden');
+      regCtas.forEach(function (el) { el.classList.add('hidden'); });
       document.getElementById('hubMemberTitle').textContent = loggedInMember.fullName + ' (' + loggedInMember.code + ')';
       document.getElementById('portalInvitedCount').textContent = String(loggedInMember.invitedCount || 0);
       document.getElementById('generatedLinkText').textContent = buildMemberInviteUrl();
@@ -1811,6 +1815,8 @@
       openPortalBtn.classList.add('hidden');
       hubSection.classList.add('hidden');
       if (botFloatEl) botFloatEl.classList.add('hidden');
+      if (regSection) regSection.classList.remove('hidden');
+      regCtas.forEach(function (el) { el.classList.remove('hidden'); });
       var bp = document.getElementById('botPanel'); if (bp) bp.classList.add('hidden');
     }
   }
