@@ -513,9 +513,11 @@
 
         <div id="suGiaCodeWrap" class="hidden">
           <label for="suGiaCode" class="block text-sm font-bold text-[#00338D] mb-1.5">Mã Sứ giả của bạn <span class="text-red-600">*</span></label>
-          <input type="text" id="suGiaCode" name="suGiaCode" placeholder="Ví dụ: 0102SG"
+          <input type="text" id="suGiaCode" name="suGiaCode" placeholder="Ví dụ: 03SGPHAMVANNGUYENQUY"
             class="w-full rounded-xl border-2 border-[#D4AF37] bg-amber-50/40 px-4 py-3 text-base uppercase font-bold focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
-          <p class="text-xs text-slate-600 mt-1">Vui lòng nhập đúng Mã Sứ giả đã được cấp để đồng bộ hệ thống.</p>
+          <p class="text-xs text-slate-600 mt-1">Quy tắc chuẩn: <strong>2 số nhóm tổng + SG + Họ tên viết liền không dấu</strong> (Ví dụ: <strong>03SGPHAMVANNGUYENQUY</strong>).</p>
+          <p id="suGiaFormatError" class="hidden text-xs font-bold text-red-600 mt-1">Mã Sứ giả phải đúng dạng: 2 số nhóm tổng + SG + Họ tên viết liền không dấu (VD: 03SGPHAMVANNGUYENQUY).</p>
+          <p id="suGiaDupError" class="hidden text-xs font-bold text-red-600 mt-1">Mã Sứ giả này đã tồn tại trên hệ thống!</p>
         </div>
 
         <input type="hidden" id="maGoc" name="maGoc" value="">
@@ -735,8 +737,8 @@
   window.__GEMS_LIVE_DATA_LOADED = false;
   var ambassadors = [], registeredInviters = [], lessonsData = [], resourcesData = [], activeResourceFilter = 'Tất cả', faqData = [], quizzesData = [], examData = [], communityMembers = [], leaderboardMembers = [];
   var zaloGroupUrl = (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.zaloGroupUrl) || 'https://zalo.me/g/desl4ddvaueuohxr3y9q';
-  var registeredPhoneHashes = new Set(), registeredEmailHashes = new Set();
-  var phoneDupState = false, emailDupState = false, loggedInMember = null;
+  var registeredPhoneHashes = new Set(), registeredEmailHashes = new Set(), registeredCodeHashes = new Set();
+  var phoneDupState = false, emailDupState = false, suGiaDupState = false, loggedInMember = null;
   var COMMUNITY_PAGE_SIZE = 6, communityCurrentPage = 1, communitySearchQuery = '';
 
   var OLIVE_WREATH_SVG = '<svg viewBox="0 0 120 120" class="absolute inset-0 w-full h-full pointer-events-none" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -924,6 +926,7 @@
     resolveReferralName();
     if (Array.isArray(data.registeredPhoneHashes)) registeredPhoneHashes = new Set(data.registeredPhoneHashes);
     if (Array.isArray(data.registeredEmailHashes)) registeredEmailHashes = new Set(data.registeredEmailHashes);
+    if (Array.isArray(data.registeredCodeHashes)) registeredCodeHashes = new Set(data.registeredCodeHashes);
     var cntEl = document.getElementById('publicRegCount');
     if (cntEl) {
       var liveCnt = typeof data.totalRegistered === 'number' ? data.totalRegistered : (data.program && typeof data.program.totalRegistered === 'number' ? data.program.totalRegistered : registeredPhoneHashes.size);
@@ -942,6 +945,7 @@
         if (d && Array.isArray(d.registeredPhoneHashes)) {
           registeredPhoneHashes = new Set(d.registeredPhoneHashes);
           registeredEmailHashes = new Set(d.registeredEmailHashes || []);
+          registeredCodeHashes = new Set(d.registeredCodeHashes || []);
           var cntEl2 = document.getElementById('publicRegCount');
           if (cntEl2 && typeof d.totalRegistered === 'number') cntEl2.textContent = String(d.totalRegistered);
         }
@@ -1009,6 +1013,42 @@
   phoneInput.addEventListener('blur', validatePhoneDup);
   emailInput.addEventListener('input', function () { clearTimeout(emailTimer); emailTimer = setTimeout(validateEmailField, 60); });
   emailInput.addEventListener('blur', validateEmailField);
+
+  var suGiaFmtErr = document.getElementById('suGiaFormatError'), suGiaDupErr = document.getElementById('suGiaDupError');
+  var suGiaTimer = null;
+  function normalizeSuGiaCode(raw) {
+    return removeVietnameseTones(raw).replace(/[^a-z0-9]/g, '').toUpperCase();
+  }
+  async function validateSuGiaField() {
+    if (roleSelectEl.value !== 'Sứ giả') {
+      suGiaDupState = false;
+      if (suGiaFmtErr) suGiaFmtErr.classList.add('hidden');
+      if (suGiaDupErr) suGiaDupErr.classList.add('hidden');
+      suGiaInput.classList.remove('border-red-600');
+      return false;
+    }
+    var norm = normalizeSuGiaCode(suGiaInput.value);
+    if (!norm) {
+      suGiaDupState = false;
+      suGiaFmtErr.classList.add('hidden'); suGiaDupErr.classList.add('hidden');
+      suGiaInput.classList.remove('border-red-600');
+      return false;
+    }
+    var fmtOk = /^\d{2}SG[A-Z]{2,}$/.test(norm);
+    suGiaFmtErr.classList.toggle('hidden', fmtOk);
+    if (!fmtOk) {
+      suGiaDupState = false;
+      suGiaDupErr.classList.add('hidden');
+      suGiaInput.classList.add('border-red-600');
+      return true;
+    }
+    suGiaDupState = registeredCodeHashes.has(await sha256Hex(norm));
+    suGiaDupErr.classList.toggle('hidden', !suGiaDupState);
+    suGiaInput.classList.toggle('border-red-600', suGiaDupState);
+    return suGiaDupState;
+  }
+  suGiaInput.addEventListener('input', function () { clearTimeout(suGiaTimer); suGiaTimer = setTimeout(validateSuGiaField, 60); });
+  suGiaInput.addEventListener('blur', validateSuGiaField);
 
   // Toggle required Dai Su / Su Gia code inputs & enforce direct-page Ambassador verification
   var roleSelectEl = document.getElementById('role');
@@ -1156,9 +1196,17 @@
         showPopup('Yêu cầu link mời của Đại sứ', 'Vai trò <strong>Sứ giả</strong> bắt buộc phải đăng ký trực tiếp từ <strong>link mời của Đại sứ</strong> để hệ thống xác thực và liên kết về đúng Nhóm Tổng Đại Sứ.');
         return;
       }
-      if (!suGiaCode) {
+      suGiaCode = normalizeSuGiaCode(suGiaCode);
+      suGiaInput.value = suGiaCode;
+      if (!suGiaCode || !/^\d{2}SG[A-Z]{2,}$/.test(suGiaCode)) {
         suGiaInput.focus();
-        showPopup('Thiếu Mã Sứ giả', 'Khi chọn vai trò <strong>Sứ giả</strong>, bạn vui lòng nhập chính xác <strong>Mã Sứ giả</strong> của mình (ví dụ: 0301SG) để hệ thống đồng bộ.');
+        showPopup('Sai quy tắc Mã Sứ giả', 'Mã Sứ giả phải đúng dạng: <strong>2 số nhóm tổng + SG + Họ tên viết liền không dấu</strong> (Ví dụ: <strong>03SGPHAMVANNGUYENQUY</strong>).');
+        return;
+      }
+      var sgDup = await validateSuGiaField();
+      if (sgDup) {
+        suGiaInput.focus();
+        showPopup('Mã Sứ giả đã tồn tại!', 'Mã Sứ giả <strong>' + escHtml(suGiaCode) + '</strong> đã được đăng ký trước đó. Vui lòng nhấn <strong>Đăng nhập</strong> thay vì đăng ký lại.');
         return;
       }
     }
