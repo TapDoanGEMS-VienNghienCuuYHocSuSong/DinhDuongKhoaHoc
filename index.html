@@ -1014,6 +1014,10 @@
   emailInput.addEventListener('input', function () { clearTimeout(emailTimer); emailTimer = setTimeout(validateEmailField, 60); });
   emailInput.addEventListener('blur', validateEmailField);
 
+  // Toggle required Dai Su / Su Gia code inputs & enforce direct-page Ambassador verification
+  var roleSelectEl = document.getElementById('role');
+  var suGiaWrap = document.getElementById('suGiaCodeWrap');
+  var suGiaInput = document.getElementById('suGiaCode');
   var suGiaFmtErr = document.getElementById('suGiaFormatError'), suGiaDupErr = document.getElementById('suGiaDupError');
   var suGiaTimer = null;
   function normalizeSuGiaCode(raw) {
@@ -1049,11 +1053,6 @@
   }
   suGiaInput.addEventListener('input', function () { clearTimeout(suGiaTimer); suGiaTimer = setTimeout(validateSuGiaField, 60); });
   suGiaInput.addEventListener('blur', validateSuGiaField);
-
-  // Toggle required Dai Su / Su Gia code inputs & enforce direct-page Ambassador verification
-  var roleSelectEl = document.getElementById('role');
-  var suGiaWrap = document.getElementById('suGiaCodeWrap');
-  var suGiaInput = document.getElementById('suGiaCode');
   var daiSuWrap = document.getElementById('daiSuCodeWrap');
   var daiSuInput = document.getElementById('daiSuCode');
   var directAmbNotice = document.getElementById('directAmbNotice');
