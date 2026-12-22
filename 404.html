@@ -12,7 +12,7 @@
   var pathname = window.location.pathname || "/";
   var search = window.location.search || "";
   var hash = window.location.hash || "";
-  var pattern = /(\d{2}(?:TS)?GEMS)\/([A-Z0-9-]{4,40})(?:\/ref=([^/?#]*))?/i;
+  var pattern = /(\d{2}(?:TS)?GEMS)\/([A-Z0-9-]{4,60})(?:\/ref=([^/?#]*))?/i;
   var match = pathname.match(pattern);
   if (match) {
     var group = match[1].toUpperCase();

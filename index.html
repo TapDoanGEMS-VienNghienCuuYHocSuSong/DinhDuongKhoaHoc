@@ -483,10 +483,11 @@
           <p id="emailError" class="hidden text-xs font-bold text-red-600 mt-1">Tài khoản đã tồn tại!</p>
         </div>
 
-        <div>
+        <div class="relative">
           <label for="province" class="block text-sm font-bold text-[#00338D] mb-1.5">Tỉnh / Thành phố <span class="text-red-600">*</span></label>
-          <input type="text" id="province" name="province" required placeholder="Ví dụ: TP. Hồ Chí Minh"
+          <input type="text" id="province" name="province" autocomplete="off" required placeholder="Nhập để tìm & chọn trong 63 tỉnh thành (VD: TP. Hồ Chí Minh)"
             class="w-full rounded-xl border border-sky-200 bg-white px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
+          <div id="provinceSuggestBox" class="hidden absolute z-30 left-0 right-0 mt-1 bg-white border border-sky-200 rounded-xl shadow-lg max-h-60 overflow-y-auto"></div>
         </div>
 
         <div>
@@ -658,7 +659,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-[#00338D] mb-1">Tỉnh / Thành phố</label>
-          <input type="text" id="setProvince" class="w-full rounded-xl border border-sky-200 px-3.5 py-2 text-sm" placeholder="Ví dụ: TP. Hồ Chí Minh">
+          <input type="text" id="setProvince" list="vn63ProvincesList" class="w-full rounded-xl border border-sky-200 px-3.5 py-2 text-sm" placeholder="Ví dụ: TP. Hồ Chí Minh"><datalist id="vn63ProvincesList"></datalist>
         </div>
         <div>
           <label class="block text-xs font-bold text-[#00338D] mb-1">Châm ngôn học tập</label>
@@ -710,19 +711,16 @@
   <div id="loginModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center bg-black/60 p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-[#0094E8]">
       <h3 class="text-xl font-extrabold text-center text-[#00338D] mb-2">ĐĂNG NHẬP HỌC VIÊN / ĐẠI SỨ</h3>
-      <p class="text-xs text-center text-slate-600 mb-5">Nhập đúng Mã số Đại sứ (hoặc Mã vé), Số điện thoại và Họ và tên để vào lớp học, xem Bảng Thi Đua và tương tác cộng đồng.</p>
+      <p class="text-xs text-center text-slate-600 mb-5">Chỉ cần nhập đúng <strong>Số điện thoại (có số 0 ở đầu)</strong> và <strong>Họ và tên</strong> để vào lớp học, xem Bảng Thi Đua và tương tác cộng đồng.</p>
       <form id="loginForm" class="space-y-4">
-        <div>
-          <label for="loginCode" class="block text-sm font-bold text-[#00338D] mb-1">Mã số Đại sứ / Mã vé <span class="text-red-600">*</span></label>
-          <input type="text" id="loginCode" required placeholder="Ví dụ: 0102DS hoặc DDKH-0001" class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm uppercase">
-        </div>
+        <input type="hidden" id="loginCode" value="">
         <div>
           <label for="loginPhone" class="block text-sm font-bold text-[#00338D] mb-1">Số điện thoại <span class="text-red-600">*</span></label>
-          <input type="tel" id="loginPhone" required placeholder="Nhập số điện thoại đã đăng ký" class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm">
+          <input type="tel" id="loginPhone" required placeholder="Ví dụ: 0912345678" class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm font-semibold">
         </div>
         <div>
           <label for="loginName" class="block text-sm font-bold text-[#00338D] mb-1">Họ và tên <span class="text-red-600">*</span></label>
-          <input type="text" id="loginName" required placeholder="Nhập đúng họ và tên của bạn" class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm">
+          <input type="text" id="loginName" required placeholder="NHẬP HỌ VÀ TÊN CÓ DẤU (VD: PHẠM VĂN MẠNH)" class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm uppercase font-semibold">
         </div>
         <p id="loginError" class="hidden text-xs font-bold text-red-600 text-center"></p>
         <div class="flex justify-center gap-3 pt-2">
@@ -855,7 +853,7 @@
     var amb = (params.get('amb') || '').toUpperCase();
     var ref = params.get('ref') || '';
     var combined = window.location.pathname + ' ' + window.location.hash + ' ' + ref;
-    var m = combined.match(/(\d{2}(?:TS)?GEMS)\/([A-Z0-9-]{4,40})(?:\/ref=([^/?#\s]*))?/i);
+    var m = combined.match(/(\d{2}(?:TS)?GEMS)\/([A-Z0-9-]{4,60})(?:\/ref=([^/?#\s]*))?/i);
     if (m) { group = group || m[1].toUpperCase(); amb = amb || m[2].toUpperCase(); if (m[3]) ref = decodeURIComponent(m[3]); }
     if (group || amb || ref) {
       sessionStorage.setItem('gems_ref_group', group); sessionStorage.setItem('gems_ref_amb', amb); sessionStorage.setItem('gems_ref_tag', ref);
@@ -1036,6 +1034,68 @@
   phoneInput.addEventListener('blur', validatePhoneDup);
   emailInput.addEventListener('input', function () { clearTimeout(emailTimer); emailTimer = setTimeout(validateEmailField, 60); });
   emailInput.addEventListener('blur', validateEmailField);
+
+  // Goi y 63 tinh thanh cu Viet Nam (ho tro go khong dau & viet tat HCM, HN, DN...)
+  var VN_63_PROVINCES = [
+    'TP. Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ',
+    'An Giang', 'Bà Rịa - Vũng Tàu', 'Bắc Giang', 'Bắc Kạn', 'Bạc Liêu',
+    'Bắc Ninh', 'Bến Tre', 'Bình Định', 'Bình Dương', 'Bình Phước',
+    'Bình Thuận', 'Cà Mau', 'Cao Bằng', 'Đắk Lắk', 'Đắk Nông',
+    'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hà Giang',
+    'Hà Nam', 'Hà Tĩnh', 'Hải Dương', 'Hậu Giang', 'Hòa Bình',
+    'Hưng Yên', 'Khánh Hòa', 'Kiên Giang', 'Kon Tum', 'Lai Châu',
+    'Lâm Đồng', 'Lạng Sơn', 'Lào Cai', 'Long An', 'Nam Định',
+    'Nghệ An', 'Ninh Bình', 'Ninh Thuận', 'Phú Thọ', 'Phú Yên',
+    'Quảng Bình', 'Quảng Nam', 'Quảng Ngãi', 'Quảng Ninh', 'Quảng Trị',
+    'Sóc Trăng', 'Sơn La', 'Tây Ninh', 'Thái Bình', 'Thái Nguyên',
+    'Thanh Hóa', 'Thừa Thiên Huế', 'Tiền Giang', 'Trà Vinh', 'Tuyên Quang',
+    'Vĩnh Long', 'Vĩnh Phúc', 'Yên Bái'
+  ];
+  var PROV_ALIASES = {
+    'hcm': 'TP. Hồ Chí Minh', 'tphcm': 'TP. Hồ Chí Minh', 'sg': 'TP. Hồ Chí Minh', 'sai gon': 'TP. Hồ Chí Minh',
+    'hn': 'Hà Nội', 'dn': 'Đà Nẵng', 'hp': 'Hải Phòng', 'ct': 'Cần Thơ',
+    'brvt': 'Bà Rịa - Vũng Tàu', 'vung tau': 'Bà Rịa - Vũng Tàu', 'hue': 'Thừa Thiên Huế', 'tth': 'Thừa Thiên Huế'
+  };
+  (function initProvinceAutocomplete() {
+    var dl = document.getElementById('vn63ProvincesList');
+    if (dl) {
+      dl.innerHTML = VN_63_PROVINCES.map(function (p) { return '<option value="' + escHtml(p) + '"></option>'; }).join('');
+    }
+    var provInput = document.getElementById('province');
+    var provBox = document.getElementById('provinceSuggestBox');
+    if (!provInput || !provBox) return;
+
+    function renderProvSuggestions() {
+      var raw = provInput.value.trim();
+      var q = removeVietnameseTones(raw);
+      var list = VN_63_PROVINCES;
+      if (q) {
+        var aliasHit = PROV_ALIASES[q];
+        list = VN_63_PROVINCES.filter(function (p) {
+          return (aliasHit && p === aliasHit) || removeVietnameseTones(p).indexOf(q) >= 0;
+        });
+      }
+      if (!list.length) { provBox.classList.add('hidden'); return; }
+      provBox.innerHTML = list.slice(0, 12).map(function (p) {
+        return '<button type="button" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 border-b border-slate-100 last:border-0 text-sm font-semibold text-[#00338D]">' + escHtml(p) + '</button>';
+      }).join('');
+      provBox.classList.remove('hidden');
+      Array.from(provBox.querySelectorAll('button')).forEach(function (btn) {
+        btn.addEventListener('mousedown', function (ev) {
+          ev.preventDefault();
+          provInput.value = btn.textContent;
+          provBox.classList.add('hidden');
+        });
+      });
+    }
+    provInput.addEventListener('focus', renderProvSuggestions);
+    provInput.addEventListener('input', renderProvSuggestions);
+    document.addEventListener('click', function (ev) {
+      if (ev.target !== provInput && !provBox.contains(ev.target)) {
+        provBox.classList.add('hidden');
+      }
+    });
+  })();
 
   // Toggle required Dai Su / Su Gia code inputs & enforce direct-page Ambassador verification
   var roleSelectEl = document.getElementById('role');
@@ -1907,13 +1967,29 @@
     showPopup('Đã sao chép link mời!', 'Đường dẫn mời nhân duyên của bạn đã được lưu vào bộ nhớ tạm. Hãy chia sẻ ngay qua Zalo hoặc Facebook nhé!');
   });
 
+  document.getElementById('loginPhone').addEventListener('blur', function () {
+    var p = normalizePhone(this.value);
+    if (p.length === 9 && p[0] !== '0') p = '0' + p;
+    if (p) this.value = p;
+  });
+  document.getElementById('loginName').addEventListener('blur', function () {
+    this.value = formatFullNameUpper(this.value);
+  });
+  document.getElementById('phone').addEventListener('blur', function () {
+    var p = normalizePhone(this.value);
+    if (p.length === 9 && p[0] !== '0') p = '0' + p;
+    if (p) this.value = p;
+  });
   document.getElementById('loginForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     var code = document.getElementById('loginCode').value.trim().toUpperCase();
     var phone = normalizePhone(document.getElementById('loginPhone').value);
-    var name = document.getElementById('loginName').value.trim();
+    if (phone.length === 9 && phone[0] !== '0') phone = '0' + phone;
+    document.getElementById('loginPhone').value = phone;
+    var name = formatFullNameUpper(document.getElementById('loginName').value);
+    document.getElementById('loginName').value = name;
     var errEl = document.getElementById('loginError'); errEl.classList.add('hidden');
-    if (!code || phone.length < 9 || !name) { errEl.textContent = 'Vui lòng nhập đầy đủ Mã số, Số điện thoại và Họ và tên.'; errEl.classList.remove('hidden'); return; }
+    if (phone.length < 9 || !name) { errEl.textContent = 'Vui lòng nhập đầy đủ Số điện thoại (có số 0 ở đầu) và Họ và tên.'; errEl.classList.remove('hidden'); return; }
     var btn = document.getElementById('loginSubmitBtn'); btn.disabled = true; btn.textContent = 'Đang xác thực...';
     try {
       var res = await fetch(window.GEMS_YEP_API_URL, {
