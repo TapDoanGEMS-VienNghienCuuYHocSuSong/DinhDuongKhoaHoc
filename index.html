@@ -3,7 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>DINH DƯỠNG KHOA HỌC | Viện Nghiên Cứu Y Học Sự Sống</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="Viện Nghiên Cứu Y Học Sự Sống - GEM Eco System">
+  <meta property="og:title" content="DINH DƯỠNG KHOA HỌC | Viện Nghiên Cứu Y Học Sự Sống">
+  <meta property="og:description" content="Học để hiểu – Hiểu để thực hành – Thực hành để sống khỏe. Đăng ký tham gia miễn phí 6 buổi học trực tuyến qua Zoom cùng PGS.TS Nguyễn Thị Minh Nguyệt.">
+  <meta property="og:image" content="https://tapdoangems-viennghiencuuyhocsusong.github.io/DinhDuongKhoaHoc/assets/banner_chuong_trinh.jpg">
+  <meta property="og:url" content="https://tapdoangems-viennghiencuuyhocsusong.github.io/DinhDuongKhoaHoc/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DINH DƯỠNG KHOA HỌC | Viện Nghiên Cứu Y Học Sự Sống">
+  <meta name="twitter:description" content="Đăng ký tham gia miễn phí 6 buổi học trực tuyến qua Zoom cùng PGS.TS Nguyễn Thị Minh Nguyệt.">
+  <meta name="twitter:image" content="https://tapdoangems-viennghiencuuyhocsusong.github.io/DinhDuongKhoaHoc/assets/banner_chuong_trinh.jpg">
   <link id="dynamicFavicon" rel="icon" type="image/png" href="./assets/logo_vien_limes_goc.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -508,7 +520,7 @@
 
         <div id="daiSuCodeWrap" class="hidden">
           <label for="daiSuCode" class="block text-sm font-bold text-[#00338D] mb-1.5">Mã Đại sứ của bạn <span class="text-red-600">*</span></label>
-          <input type="text" id="daiSuCode" name="daiSuCode" placeholder="Ví dụ: 0311DS"
+          <input type="text" id="daiSuCode" name="daiSuCode" placeholder="Nhập Mã Đại sứ của bạn"
             class="w-full rounded-xl border-2 border-[#0094E8] bg-sky-50/40 px-4 py-3 text-base uppercase font-bold focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
           <p class="text-xs text-slate-600 mt-1">Hệ thống sẽ đối chiếu Mã Đại sứ, Họ tên và Số điện thoại với hồ sơ Đại sứ gốc trước khi hoàn tất đăng ký.</p>
         </div>
@@ -685,7 +697,7 @@
       <form id="ambVerifyForm" class="space-y-4">
         <div>
           <label for="vAmbCode" class="block text-sm font-bold text-[#00338D] mb-1">Mã Đại sứ <span class="text-red-600">*</span></label>
-          <input type="text" id="vAmbCode" required placeholder="Ví dụ: 0311DS"
+          <input type="text" id="vAmbCode" required placeholder="Nhập Mã Đại sứ của bạn"
             class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm uppercase font-bold focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
         </div>
         <div>
@@ -717,6 +729,7 @@
         <div>
           <label for="loginPhone" class="block text-sm font-bold text-[#00338D] mb-1">Số điện thoại <span class="text-red-600">*</span></label>
           <input type="tel" id="loginPhone" required placeholder="Ví dụ: 0912345678" class="w-full rounded-xl border border-sky-200 px-4 py-2.5 text-sm font-semibold">
+          <p id="loginPhoneFoundHint" class="hidden text-xs font-bold text-emerald-700 mt-1"></p>
         </div>
         <div>
           <label for="loginName" class="block text-sm font-bold text-[#00338D] mb-1">Họ và tên <span class="text-red-600">*</span></label>
@@ -847,25 +860,126 @@
     }).join('');
   }
 
+  function safeSessionSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function safeSessionGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function safeSessionRemove(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+
+  function cleanEdgeToken(s) {
+    return String(s || '').trim().replace(/[.,;:)\]'"\s]+$/g, '');
+  }
+  function normalizeGroupTS(rawGroup, fallbackCode) {
+    var g = cleanEdgeToken(rawGroup).toUpperCase();
+    var m = g.match(/(\d{2})/);
+    if (m) return m[1] + 'TSGEMS';
+    var mc = cleanEdgeToken(fallbackCode).toUpperCase().match(/^(\d{2})/);
+    return mc ? (mc[1] + 'TSGEMS') : g;
+  }
+  function toSlugUpper(raw) {
+    return removeVietnameseTones(raw).replace(/[^a-z0-9]/g, '').toUpperCase();
+  }
+  function sanitizeRefTag(rawTag, fallbackAmbCode) {
+    var t = cleanEdgeToken(rawTag);
+    try { t = decodeURIComponent(t); } catch (e) {}
+    t = cleanEdgeToken(t);
+    if (!t || /^DDKH-/i.test(t)) return fallbackAmbCode ? ('DDKH-' + fallbackAmbCode) : '';
+    var safe = removeVietnameseTones(t).replace(/\s+/g, '-').replace(/[^a-z0-9-_]/gi, '').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    return safe || (fallbackAmbCode ? ('DDKH-' + fallbackAmbCode) : '');
+  }
+  function isDaiSuRoleClient(role) {
+    return removeVietnameseTones(role || '').indexOf('dai su') >= 0;
+  }
+  function isAmbassadorCodeClient(code) {
+    var c = String(code || '').trim().toUpperCase();
+    return /^\d{2}(?:TS)?GEMS$/.test(c) || /^\d{4}(?:DS|TS)[A-Z0-9]*$/.test(c);
+  }
+  function hasActiveInviter() {
+    return !!(
+      (document.getElementById('maNguoiMoi') && document.getElementById('maNguoiMoi').value.trim()) ||
+      (document.getElementById('chuoiRef') && document.getElementById('chuoiRef').value.trim()) ||
+      safeSessionGet('gems_ref_amb')
+    );
+  }
+  function getAppBasePath() {
+    var p = window.location.pathname || '/';
+    var mLegacy = p.match(/(\d{2}(?:TS)?GEMS)\//i);
+    if (mLegacy) p = p.slice(0, mLegacy.index);
+    p = p.replace(/index\.html$/i, '');
+    if (!p.endsWith('/')) p += '/';
+    return p;
+  }
+  // Dong bo thanh dia chi sang dinh dang chuan HTTP 200 (?group=...&amb=...&ref=...) khong reload trang
+  function syncCanonicalBrowserUrl(group, amb, ref) {
+    if (!amb || !window.history || !window.history.replaceState) return;
+    try {
+      var cleanSearch = (window.location.search || '').replace(/&amp;/gi, '&');
+      var curParams = new URLSearchParams(cleanSearch);
+      var outParams = new URLSearchParams();
+      if (group) outParams.set('group', group);
+      outParams.set('amb', amb);
+      if (ref) outParams.set('ref', ref);
+      // Giu lai tham so theo doi tu Zalo/FB/TikTok (zarsrc, fbclid, utm_*, mibextid...)
+      curParams.forEach(function (val, key) {
+        var k = String(key || '').toLowerCase();
+        if (k !== 'group' && k !== 'amb' && k !== 'ref') outParams.set(key, val);
+      });
+      var newUrl = getAppBasePath() + '?' + outParams.toString() + (window.location.hash || '');
+      var curUrl = (window.location.pathname || '/') + (window.location.search || '') + (window.location.hash || '');
+      if (newUrl !== curUrl) {
+        window.history.replaceState(null, '', newUrl);
+      }
+    } catch (e) {}
+  }
+
+  var __GEMS_RAW_REF_TAG = '';
+  var __GEMS_FALLBACK_RESOLVE_TRIED = false;
+
   function initReferralTracking() {
-    var params = new URLSearchParams(window.location.search);
-    var group = (params.get('group') || '').toUpperCase();
-    var amb = (params.get('amb') || '').toUpperCase();
-    var ref = params.get('ref') || '';
-    var combined = window.location.pathname + ' ' + window.location.hash + ' ' + ref;
-    var m = combined.match(/(\d{2}(?:TS)?GEMS)\/([A-Z0-9-]{4,60})(?:\/ref=([^/?#\s]*))?/i);
-    if (m) { group = group || m[1].toUpperCase(); amb = amb || m[2].toUpperCase(); if (m[3]) ref = decodeURIComponent(m[3]); }
+    var cleanSearch = (window.location.search || '').replace(/&amp;/gi, '&');
+    var params = new URLSearchParams(cleanSearch);
+    var group = cleanEdgeToken(params.get('group') || '').toUpperCase();
+    var amb = cleanEdgeToken(params.get('amb') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    var ref = cleanEdgeToken(params.get('ref') || '');
+
+    // Ho tro doc ca link cu dang path (/03GEMS/0311DS/ref=...) hoac dang hash (#group=...&amb=...)
+    var rawHash = (window.location.hash || '').replace(/^#/, '');
+    if ((!group || !amb) && rawHash.indexOf('amb=') >= 0) {
+      var hParams = new URLSearchParams(rawHash.replace(/&amp;/gi, '&'));
+      group = group || cleanEdgeToken(hParams.get('group') || '').toUpperCase();
+      amb = amb || cleanEdgeToken(hParams.get('amb') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      ref = ref || cleanEdgeToken(hParams.get('ref') || '');
+    }
+    var decodedPath = window.location.pathname || '';
+    try { decodedPath = decodeURIComponent(decodedPath); } catch (e) {}
+    var combined = decodedPath + ' ' + rawHash + ' ' + ref;
+    var m = combined.match(/(\d{2}(?:TS)?GEMS)\/([A-Za-z0-9_-]{3,80})(?:\/ref=([^/?#&\s]*))?/i);
+    if (m) {
+      group = group || m[1].toUpperCase();
+      amb = amb || cleanEdgeToken(m[2]).toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (m[3]) {
+        try { ref = cleanEdgeToken(decodeURIComponent(m[3])); } catch (e) { ref = cleanEdgeToken(m[3]); }
+      }
+    }
+
     if (group || amb || ref) {
-      sessionStorage.setItem('gems_ref_group', group); sessionStorage.setItem('gems_ref_amb', amb); sessionStorage.setItem('gems_ref_tag', ref);
+      group = normalizeGroupTS(group, amb);
+      __GEMS_RAW_REF_TAG = ref;
+      var normRef = sanitizeRefTag(ref, amb);
+      safeSessionSet('gems_ref_group', group);
+      safeSessionSet('gems_ref_amb', amb);
+      safeSessionSet('gems_ref_tag', normRef);
       document.getElementById('maNguoiMoi').value = amb;
       if (group) document.getElementById('maNhomTong').value = group;
-      document.getElementById('chuoiRef').value = [group, amb, ref].filter(Boolean).join('/');
-      renderReferralBanner(amb, '', inferRoleLabel(amb, ''));
+      document.getElementById('chuoiRef').value = [group, amb, normRef].filter(Boolean).join('/');
+      if (amb) {
+        syncCanonicalBrowserUrl(group, amb, normRef);
+        renderReferralBanner(amb, '', inferRoleLabel(amb, ''));
+      }
     } else {
       // Truy cap bang duong link goc -> xoa sach vet link moi cu trong sessionStorage
-      sessionStorage.removeItem('gems_ref_group');
-      sessionStorage.removeItem('gems_ref_amb');
-      sessionStorage.removeItem('gems_ref_tag');
+      __GEMS_RAW_REF_TAG = '';
+      safeSessionRemove('gems_ref_group');
+      safeSessionRemove('gems_ref_amb');
+      safeSessionRemove('gems_ref_tag');
       document.getElementById('maNguoiMoi').value = '';
       document.getElementById('maNhomTong').value = '';
       document.getElementById('tenNguoiMoi').value = '';
@@ -881,9 +995,10 @@
     if (r.indexOf('cong su') >= 0) return 'CỘNG SỰ';
     if (r.indexOf('hoc vien') >= 0 || r.indexOf('nhan duyen') >= 0) return 'HỌC VIÊN';
     var c = String(code || '').toUpperCase();
-    if (/DS\d*$/.test(c)) return 'ĐẠI SỨ';
-    if (/SG\d*$/.test(c)) return 'SỨ GIẢ';
-    if (/CS\d*$/.test(c)) return 'CỘNG SỰ';
+    if (/^\d{2}(?:TS)?GEMS$/.test(c)) return 'TỔNG ĐẠI SỨ';
+    if (/^\d{4}(?:DS|TS)/.test(c) || /DS\d*$/.test(c)) return 'ĐẠI SỨ';
+    if (/^\d{2,4}SG/.test(c) || /SG\d*$/.test(c)) return 'SỨ GIẢ';
+    if (/^\d{4}CS/.test(c) || /CS\d*$/.test(c)) return 'CỘNG SỰ';
     return 'HỌC VIÊN';
   }
 
@@ -895,21 +1010,79 @@
     document.getElementById('referralBanner').classList.remove('hidden');
   }
 
+  function applyResolvedInviter(code, groupCode, fullName, role) {
+    var newCode = String(code || '').trim().toUpperCase();
+    if (!newCode) return;
+    var newGroup = normalizeGroupTS(groupCode || document.getElementById('maNhomTong').value, newCode);
+    var newRef = sanitizeRefTag(__GEMS_RAW_REF_TAG || safeSessionGet('gems_ref_tag') || '', newCode);
+    var upperName = String(fullName || '').replace(/\s+/g, ' ').trim().toUpperCase();
+
+    document.getElementById('maNguoiMoi').value = newCode;
+    if (newGroup) document.getElementById('maNhomTong').value = newGroup;
+    if (upperName) document.getElementById('tenNguoiMoi').value = upperName;
+    document.getElementById('chuoiRef').value = [newGroup, newCode, newRef].filter(Boolean).join('/');
+    safeSessionSet('gems_ref_group', newGroup);
+    safeSessionSet('gems_ref_amb', newCode);
+    safeSessionSet('gems_ref_tag', newRef);
+    syncCanonicalBrowserUrl(newGroup, newCode, newRef);
+    renderReferralBanner(newCode, upperName || newCode, inferRoleLabel(newCode, role || ''));
+    applyDirectVsReferralRoleMode();
+  }
+
   function resolveReferralName() {
-    var ambCode = document.getElementById('maNguoiMoi').value;
+    var ambCode = document.getElementById('maNguoiMoi').value.trim().toUpperCase();
     if (!ambCode) return;
-    var found = ambassadors.find(function (a) { return a.maGoc === ambCode; });
-    if (found) {
-      document.getElementById('tenNguoiMoi').value = found.fullName;
-      if (!document.getElementById('maNhomTong').value && found.maNhomTong) document.getElementById('maNhomTong').value = found.maNhomTong;
-      renderReferralBanner(found.maGoc, found.fullName, 'ĐẠI SỨ');
+
+    // 1. Khop chinh xac Ma_Ve trong danh sach da dang ky
+    var exactReg = registeredInviters.find(function (p) { return p.code === ambCode; });
+    if (exactReg) {
+      applyResolvedInviter(exactReg.code, exactReg.maNhomTong, exactReg.fullName, exactReg.role);
       return;
     }
-    var foundReg = registeredInviters.find(function (p) { return p.code === ambCode; });
-    if (foundReg) {
-      document.getElementById('tenNguoiMoi').value = foundReg.fullName;
-      if (!document.getElementById('maNhomTong').value && foundReg.maNhomTong) document.getElementById('maNhomTong').value = foundReg.maNhomTong;
-      renderReferralBanner(foundReg.code, foundReg.fullName, inferRoleLabel(foundReg.code, foundReg.role));
+
+    // 2. Khop ma Dai su cu (VD: 0311DS -> 0311DSNGUYENTHIYEN) CHI tren dong co vai tro Dai su
+    var dsReg = registeredInviters.find(function (p) {
+      return isDaiSuRoleClient(p.role) && ((p.maGoc && p.maGoc === ambCode) || (isAmbassadorCodeClient(ambCode) && p.code.indexOf(ambCode) === 0));
+    });
+    if (dsReg) {
+      applyResolvedInviter(dsReg.code, dsReg.maNhomTong, dsReg.fullName, dsReg.role);
+      return;
+    }
+
+    // 3. Khop ma Su gia cu 4 so (VD: 0311SGTRANTHITHUONG -> 03SGTRANTHITHUONG)
+    var sgM = ambCode.match(/^(\d{2})\d{2}SG([A-Z0-9]+)$/);
+    if (sgM) {
+      var sgNew = sgM[1] + 'SG' + sgM[2];
+      var sgReg = registeredInviters.find(function (p) { return p.code === sgNew; });
+      if (sgReg) {
+        applyResolvedInviter(sgReg.code, sgReg.maNhomTong, sgReg.fullName, sgReg.role);
+        return;
+      }
+    }
+
+    // 4. Khop danh sach Dai su goc (Master_Dai_Su) -> tu dong quy doi sang ma chuan moi
+    var foundAmb = ambassadors.find(function (a) { return a.maGoc === ambCode; });
+    if (foundAmb) {
+      var upperAmb = String(foundAmb.fullName || '').replace(/\s+/g, ' ').trim().toUpperCase();
+      var grpAmb = normalizeGroupTS(foundAmb.maNhomTong, foundAmb.maGoc);
+      var newAmbCode = /TSGEMS$/i.test(foundAmb.maGoc) ? foundAmb.maGoc : (foundAmb.maGoc + toSlugUpper(upperAmb));
+      applyResolvedInviter(newAmbCode, grpAmb, upperAmb, 'Đại sứ');
+      return;
+    }
+
+    // 5. Du phong: hoi truc tiep Cloud Run (?action=resolveInvite) 1 lan neu chua tim thay trong du lieu nap san
+    var apiUrl = window.GEMS_YEP_API_URL || '';
+    if (!__GEMS_FALLBACK_RESOLVE_TRIED && window.__GEMS_LIVE_DATA_LOADED && apiUrl && apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') < 0) {
+      __GEMS_FALLBACK_RESOLVE_TRIED = true;
+      var q = apiUrl + '?action=resolveInvite&group=' + encodeURIComponent(document.getElementById('maNhomTong').value || '') +
+        '&amb=' + encodeURIComponent(ambCode) + '&ref=' + encodeURIComponent(__GEMS_RAW_REF_TAG || '') + '&_t=' + Date.now();
+      fetch(q, { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && d.status === 'ok' && d.amb) {
+            applyResolvedInviter(d.amb, d.group, d.fullName, d.role);
+          }
+        }).catch(function () {});
     }
   }
 
@@ -979,6 +1152,13 @@
     checkVietnameseNameSpell(fullNameInput.value);
   });
   fullNameInput.addEventListener('input', function () {
+    // Khi hoc vien dang ky qua link moi cua bat ky ai -> KHONG tu dong goi y ten va ma Dai su
+    if (hasActiveInviter()) {
+      suggestBox.classList.add('hidden');
+      suggestBox.innerHTML = '';
+      matchedHint.classList.add('hidden');
+      return;
+    }
     document.getElementById('maGoc').value = '';
     matchedHint.classList.add('hidden');
     var q = removeVietnameseTones(fullNameInput.value);
@@ -1148,13 +1328,17 @@
     if (!isSG) suGiaInput.value = '';
     daiSuWrap.classList.toggle('hidden', !isDS);
     daiSuInput.required = isDS;
-    if (isDS && !daiSuInput.value && document.getElementById('maGoc').value) {
+    if (isDS && !hasActiveInviter() && !daiSuInput.value && document.getElementById('maGoc').value) {
       daiSuInput.value = document.getElementById('maGoc').value;
     }
   }
 
   function applyDirectVsReferralRoleMode() {
-    var hasInviter = !!document.getElementById('maNguoiMoi').value.trim();
+    var hasInviter = hasActiveInviter();
+    if (hasInviter) {
+      if (suggestBox) { suggestBox.classList.add('hidden'); suggestBox.innerHTML = ''; }
+      if (matchedHint) matchedHint.classList.add('hidden');
+    }
     if (!hasInviter) {
       // Direct registration on homepage -> Ambassador verification required
       roleSelectEl.value = 'Đại sứ';
@@ -1273,7 +1457,7 @@
     }
     if (roleVal === 'Sứ giả') {
       var inviterCode = document.getElementById('maNguoiMoi').value.trim().toUpperCase();
-      var isFromAmb = inviterCode && (/(DS|TSGEMS|TS)$/i.test(inviterCode) || ambassadors.some(function (a) { return a.maGoc === inviterCode; }));
+      var isFromAmb = inviterCode && (isAmbassadorCodeClient(inviterCode) || ambassadors.some(function (a) { return a.maGoc === inviterCode; }) || registeredInviters.some(function (p) { return p.code === inviterCode && isDaiSuRoleClient(p.role); }));
       if (!isFromAmb) {
         showPopup('Yêu cầu link mời của Đại sứ', 'Vai trò <strong>Sứ giả</strong> bắt buộc phải đăng ký trực tiếp từ <strong>link mời của Đại sứ</strong> để hệ thống xác thực và liên kết về đúng Nhóm Tổng Đại Sứ.');
         return;
@@ -1347,6 +1531,8 @@
         var issuedCode = data.ticketCode || data.maGoc;
         var zUrl = data.zaloGroupUrl || zaloGroupUrl;
         document.getElementById('regForm').reset();
+        initReferralTracking();
+        resolveReferralName();
         applyDirectVsReferralRoleMode();
         matchedHint.classList.add('hidden');
         showPopup(
@@ -1684,7 +1870,7 @@
         }
         if (r.province) loggedInMember.province = r.province;
         if (r.role) loggedInMember.role = r.role;
-        sessionStorage.setItem('gems_ddkh_member', JSON.stringify(loggedInMember));
+        safeSessionSet('gems_ddkh_member', JSON.stringify(loggedInMember));
         if (r.avatarUrl) {
           document.getElementById('hubMyAvatar').src = r.avatarUrl;
           document.getElementById('myProfileAvatar').src = r.avatarUrl;
@@ -1916,11 +2102,16 @@
 
   function buildMemberInviteUrl() {
     if (!loggedInMember) return '';
-    var base = window.location.origin + window.location.pathname.replace(/index\.html$/, '');
-    if (!base.endsWith('/')) base += '/';
-    var tag = document.getElementById('inviteTagInput').value.trim();
-    var refTag = tag || ('DDKH-' + loggedInMember.code);
-    return base + '?group=' + encodeURIComponent(loggedInMember.groupCode) + '&amb=' + encodeURIComponent(loggedInMember.code) + '&ref=' + encodeURIComponent(refTag);
+    var base = window.location.origin + getAppBasePath();
+    var grp = normalizeGroupTS(loggedInMember.groupCode, loggedInMember.code) || '01TSGEMS';
+    var ambCode = String(loggedInMember.code || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    var rawTag = document.getElementById('inviteTagInput').value.trim();
+    var refTag = sanitizeRefTag(rawTag, ambCode);
+    var p = new URLSearchParams();
+    p.set('group', grp);
+    p.set('amb', ambCode);
+    if (refTag) p.set('ref', refTag);
+    return base + '?' + p.toString();
   }
 
   function updateAuthUI() {
@@ -1955,23 +2146,81 @@
   document.getElementById('closeLoginBtn').addEventListener('click', function () { loginModal.classList.add('hidden'); });
   openPortalBtn.addEventListener('click', function () { hubSection.scrollIntoView({ behavior: 'smooth' }); });
   document.getElementById('hubLogoutBtn').addEventListener('click', function () {
-    loggedInMember = null; sessionStorage.removeItem('gems_ddkh_member'); updateAuthUI();
+    loggedInMember = null; safeSessionRemove('gems_ddkh_member'); updateAuthUI();
     showPopup('Đã đăng xuất', 'Hẹn gặp lại bạn trong các buổi học tiếp theo!');
   });
   document.getElementById('inviteTagInput').addEventListener('input', function () {
     document.getElementById('generatedLinkText').textContent = buildMemberInviteUrl();
   });
+  function copyTextMobileSafe(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return fallbackExecCopy(text); });
+    }
+    return fallbackExecCopy(text);
+  }
+  function fallbackExecCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      if (ta.setSelectionRange) ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Promise.resolve(ok);
+    } catch (e) { return Promise.resolve(false); }
+  }
   document.getElementById('copyInviteBtn').addEventListener('click', function () {
     var url = buildMemberInviteUrl();
-    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
-    showPopup('Đã sao chép link mời!', 'Đường dẫn mời nhân duyên của bạn đã được lưu vào bộ nhớ tạm. Hãy chia sẻ ngay qua Zalo hoặc Facebook nhé!');
+    copyTextMobileSafe(url);
+    showPopup(
+      'Đã sao chép link mời!',
+      'Đường dẫn mời chuẩn mới (mở mượt trên Zalo, Facebook, TikTok, Telegram, điện thoại) đã sẵn sàng:<br><br>' +
+      '<div class="bg-slate-50 border border-sky-200 rounded-xl p-2.5 text-[11px] font-mono text-[#0057B8] break-all select-all text-left">' + escHtml(url) + '</div>'
+    );
   });
 
-  document.getElementById('loginPhone').addEventListener('blur', function () {
-    var p = normalizePhone(this.value);
+  var loginPhoneLookupTimer = null;
+  async function autoFillLoginNameByPhone() {
+    var lpEl = document.getElementById('loginPhone');
+    var lnEl = document.getElementById('loginName');
+    var hintEl = document.getElementById('loginPhoneFoundHint');
+    var p = normalizePhone(lpEl.value);
     if (p.length === 9 && p[0] !== '0') p = '0' + p;
-    if (p) this.value = p;
+    if (p.length < 10) {
+      if (hintEl) hintEl.classList.add('hidden');
+      return;
+    }
+    lpEl.value = p;
+    var apiUrl = window.GEMS_YEP_API_URL || '';
+    if (!apiUrl || apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') >= 0) return;
+    try {
+      var res = await fetch(apiUrl, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'lookupByPhone', phone: p })
+      });
+      var d = await res.json();
+      if (d && d.status === 'found' && d.fullName) {
+        lnEl.value = formatFullNameUpper(d.fullName);
+        if (hintEl) {
+          hintEl.textContent = 'Đã tự động điền tài khoản: ' + lnEl.value;
+          hintEl.classList.remove('hidden');
+        }
+      } else if (hintEl) {
+        hintEl.classList.add('hidden');
+      }
+    } catch (e) {}
+  }
+  document.getElementById('loginPhone').addEventListener('input', function () {
+    clearTimeout(loginPhoneLookupTimer);
+    loginPhoneLookupTimer = setTimeout(autoFillLoginNameByPhone, 300);
   });
+  document.getElementById('loginPhone').addEventListener('blur', autoFillLoginNameByPhone);
   document.getElementById('loginName').addEventListener('blur', function () {
     this.value = formatFullNameUpper(this.value);
   });
@@ -1999,7 +2248,7 @@
       var data = await res.json();
       if (data.status === 'success') {
         loggedInMember = { memberType: data.memberType, code: data.code, groupCode: data.groupCode, fullName: data.fullName, rootRef: data.rootRef || '', invitedCount: data.invitedCount || 0 };
-        sessionStorage.setItem('gems_ddkh_member', JSON.stringify(loggedInMember));
+        safeSessionSet('gems_ddkh_member', JSON.stringify(loggedInMember));
         loginModal.classList.add('hidden');
         updateAuthUI();
         hubSection.scrollIntoView({ behavior: 'smooth' });
@@ -2190,7 +2439,7 @@
         loggedInMember.fullName = newName;
         loggedInMember.province = newProv;
         loggedInMember.role = newRole;
-        sessionStorage.setItem('gems_ddkh_member', JSON.stringify(loggedInMember));
+        safeSessionSet('gems_ddkh_member', JSON.stringify(loggedInMember));
         document.getElementById('hubMemberTitle').textContent = newName + ' (' + loggedInMember.code + ')';
         if (pendingSettingsAvatar) {
           document.getElementById('hubMyAvatar').src = pendingSettingsAvatar;
@@ -2222,7 +2471,7 @@
   });
   document.querySelectorAll('.bot-quick').forEach(function (b) { b.addEventListener('click', function () { answerBotQuery(b.textContent); }); });
 
-  try { var saved = sessionStorage.getItem('gems_ddkh_member'); if (saved) loggedInMember = JSON.parse(saved); } catch (e) {}
+  try { var saved = safeSessionGet('gems_ddkh_member'); if (saved) loggedInMember = JSON.parse(saved); } catch (e) {}
 
   var cSearchEl = document.getElementById('communitySearchInput');
   if (cSearchEl) {

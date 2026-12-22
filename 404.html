@@ -3,34 +3,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đang chuyển hướng - Viện Nghiên Cứu Y Học Sự Sống</title>
-  <link rel="icon" type="image/png" href="./assets/logo_vien_limes_goc.png">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>DINH DƯỠNG KHOA HỌC | Viện Nghiên Cứu Y Học Sự Sống</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="Viện Nghiên Cứu Y Học Sự Sống - GEM Eco System">
+  <meta property="og:title" content="DINH DƯỠNG KHOA HỌC | Viện Nghiên Cứu Y Học Sự Sống">
+  <meta property="og:description" content="Học để hiểu – Hiểu để thực hành – Thực hành để sống khỏe. Đăng ký tham gia miễn phí 6 buổi học trực tuyến qua Zoom cùng PGS.TS Nguyễn Thị Minh Nguyệt.">
+  <meta property="og:image" content="https://tapdoangems-viennghiencuuyhocsusong.github.io/DinhDuongKhoaHoc/assets/banner_chuong_trinh.jpg">
+  <meta property="og:url" content="https://tapdoangems-viennghiencuuyhocsusong.github.io/DinhDuongKhoaHoc/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DINH DƯỠNG KHOA HỌC | Viện Nghiên Cứu Y Học Sự Sống">
+  <meta name="twitter:description" content="Đăng ký tham gia miễn phí 6 buổi học trực tuyến cùng PGS.TS Nguyễn Thị Minh Nguyệt.">
+  <meta name="twitter:image" content="https://tapdoangems-viennghiencuuyhocsusong.github.io/DinhDuongKhoaHoc/assets/banner_chuong_trinh.jpg">
+  <link rel="icon" type="image/png" href="https://tapdoangems-viennghiencuuyhocsusong.github.io/DinhDuongKhoaHoc/assets/logo_vien_limes_goc.png">
+  <style>
+    body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #F4F9FF; color: #002366; text-align: center; padding: 20px; }
+    .card { background: #fff; border: 2px solid #0094E8; border-radius: 20px; padding: 28px 24px; max-width: 420px; width: 100%; box-shadow: 0 12px 30px rgba(0,87,184,.12); }
+    .btn { display: inline-block; margin-top: 16px; background: linear-gradient(180deg, #0098EB 0%, #0057B8 60%, #003580 100%); color: #fff; text-decoration: none; font-weight: 700; padding: 12px 24px; border-radius: 999px; font-size: 15px; }
+    p { font-size: 14px; color: #334155; line-height: 1.5; margin: 8px 0 0; }
+  </style>
 </head>
 <body>
+  <div class="card">
+    <img src="https://tapdoangems-viennghiencuuyhocsusong.github.io/DinhDuongKhoaHoc/assets/logo_vien_limes_goc.png" alt="LIMES" width="64" height="64" style="border-radius:999px;">
+    <h1 style="font-size:18px;margin:12px 0 4px;">Đang chuyển sang đường dẫn mới...</h1>
+    <p>Hệ thống đang tự động đồng bộ đường dẫn mời của bạn sang định dạng chuẩn mới.</p>
+    <a id="fallbackGoLink" href="/DinhDuongKhoaHoc/" class="btn">Tiếp tục vào trang đăng ký</a>
+  </div>
 <script>
 (function () {
-  var pathname = window.location.pathname || "/";
-  var search = window.location.search || "";
+  var rawPath = window.location.pathname || "/";
+  var decodedPath = rawPath;
+  try { decodedPath = decodeURIComponent(rawPath); } catch (e) {}
+  var searchRaw = (window.location.search || "").replace(/&amp;/gi, "&");
   var hash = window.location.hash || "";
-  var pattern = /(\d{2}(?:TS)?GEMS)\/([A-Z0-9-]{4,60})(?:\/ref=([^/?#]*))?/i;
-  var match = pathname.match(pattern);
-  if (match) {
-    var group = match[1].toUpperCase();
-    var ambCode = match[2].toUpperCase();
-    var refVal = match[3] ? decodeURIComponent(match[3]) : "";
-    var basePath = pathname.slice(0, match.index);
-    if (!basePath.endsWith("/")) basePath += "/";
-    var params = new URLSearchParams(search);
-    params.set("group", group);
-    params.set("amb", ambCode);
-    if (refVal) params.set("ref", refVal);
-    var targetUrl = window.location.origin + basePath + "?" + params.toString() + hash;
-    window.location.replace(targetUrl);
-  } else {
-    var parts = pathname.split("/").filter(Boolean);
-    var fallbackBase = parts.length > 0 ? ("/" + parts[0] + "/") : "/";
-    window.location.replace(window.location.origin + fallbackBase);
+
+  function cleanEdge(s) {
+    return String(s || "").trim().replace(/[.,;:)\]'"\s]+$/g, "");
   }
+  function normalizeGroup(rawG, rawCode) {
+    var g = cleanEdge(rawG).toUpperCase();
+    var m = g.match(/(\d{2})/);
+    if (m) return m[1] + "TSGEMS";
+    var mc = cleanEdge(rawCode).toUpperCase().match(/^(\d{2})/);
+    return mc ? (mc[1] + "TSGEMS") : g;
+  }
+  function sanitizeRef(rawRef, fallbackAmb) {
+    var r = cleanEdge(rawRef);
+    try { r = decodeURIComponent(r); } catch (e) {}
+    r = cleanEdge(r);
+    if (!r) return fallbackAmb ? ("DDKH-" + fallbackAmb) : "";
+    if (/^DDKH-/i.test(r)) {
+      var codePart = r.slice(5).replace(/[^A-Za-z0-9_-]/g, "").toUpperCase();
+      return codePart ? ("DDKH-" + codePart) : (fallbackAmb ? ("DDKH-" + fallbackAmb) : "");
+    }
+    return r.replace(/[^A-Za-z0-9_-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  }
+
+  var targetUrl = "";
+  var pattern = /(\d{2}(?:TS)?GEMS)\/([A-Za-z0-9_-]{3,80})(?:\/ref=([^/?#&\s]*))?/i;
+  var match = decodedPath.match(pattern);
+  if (match) {
+    var ambCode = cleanEdge(match[2]).toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    var group = normalizeGroup(match[1], ambCode);
+    var refVal = sanitizeRef(match[3] || "", ambCode);
+    var basePath = decodedPath.slice(0, match.index);
+    if (!basePath.endsWith("/")) basePath += "/";
+
+    var incomingParams = new URLSearchParams(searchRaw);
+    var outParams = new URLSearchParams();
+    outParams.set("group", group);
+    outParams.set("amb", ambCode);
+    if (refVal) outParams.set("ref", refVal);
+
+    // Giu nguyen tham so theo doi social (fbclid, zarsrc, utm_*, mibextid...) de khong bi loi tren Zalo/FB/TikTok
+    incomingParams.forEach(function (val, key) {
+      var k = String(key || "").toLowerCase();
+      if (k !== "group" && k !== "amb" && k !== "ref") {
+        outParams.set(key, val);
+      }
+    });
+    targetUrl = window.location.origin + basePath + "?" + outParams.toString() + hash;
+  } else {
+    var parts = rawPath.split("/").filter(Boolean);
+    var fallbackBase = parts.length > 0 ? ("/" + parts[0] + "/") : "/";
+    targetUrl = window.location.origin + fallbackBase + (searchRaw ? searchRaw : "") + hash;
+  }
+
+  var linkEl = document.getElementById("fallbackGoLink");
+  if (linkEl) linkEl.href = targetUrl;
+
+  try {
+    var meta = document.createElement("meta");
+    meta.httpEquiv = "refresh";
+    meta.content = "0;url=" + targetUrl;
+    document.head.appendChild(meta);
+  } catch (e) {}
+
+  try { window.location.replace(targetUrl); } catch (e) { window.location.href = targetUrl; }
 })();
 </script>
 </body>
