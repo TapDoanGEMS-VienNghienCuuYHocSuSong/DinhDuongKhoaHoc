@@ -1860,7 +1860,7 @@
     if (!base.endsWith('/')) base += '/';
     var tag = document.getElementById('inviteTagInput').value.trim();
     var refTag = tag || ('DDKH-' + loggedInMember.code);
-    return base + loggedInMember.groupCode + '/' + loggedInMember.code + '/ref=' + encodeURIComponent(refTag);
+    return base + '?group=' + encodeURIComponent(loggedInMember.groupCode) + '&amb=' + encodeURIComponent(loggedInMember.code) + '&ref=' + encodeURIComponent(refTag);
   }
 
   function updateAuthUI() {
