@@ -527,10 +527,10 @@
 
         <div id="suGiaCodeWrap" class="hidden">
           <label for="suGiaCode" class="block text-sm font-bold text-[#00338D] mb-1.5">Mã Sứ giả của bạn <span class="text-red-600">*</span></label>
-          <input type="text" id="suGiaCode" name="suGiaCode" placeholder="Ví dụ: 03SGPHAMVANNGUYENQUY"
+          <input type="text" id="suGiaCode" name="suGiaCode" placeholder="Ví dụ: 0310SGPHAMTHIHONGGIANG"
             class="w-full rounded-xl border-2 border-[#D4AF37] bg-amber-50/40 px-4 py-3 text-base uppercase font-bold focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
-          <p class="text-xs text-slate-600 mt-1">Quy tắc chuẩn: <strong>2 số nhóm tổng + SG + Họ tên viết liền không dấu</strong> (Ví dụ: <strong>03SGPHAMVANNGUYENQUY</strong>).</p>
-          <p id="suGiaFormatError" class="hidden text-xs font-bold text-red-600 mt-1">Mã Sứ giả phải đúng dạng: 2 số nhóm tổng + SG + Họ tên viết liền không dấu (VD: 03SGPHAMVANNGUYENQUY).</p>
+          <p class="text-xs text-slate-600 mt-1">Quy tắc chuẩn: <strong>4 số mã đại sứ + SG + Họ tên viết liền in hoa không dấu</strong> (Ví dụ: <strong>0310SGPHAMTHIHONGGIANG</strong>).</p>
+          <p id="suGiaFormatError" class="hidden text-xs font-bold text-red-600 mt-1">Mã Sứ giả phải đúng dạng: 4 số mã đại sứ + SG + Họ tên viết liền in hoa không dấu (VD: 0310SGPHAMTHIHONGGIANG).</p>
           <p id="suGiaDupError" class="hidden text-xs font-bold text-red-600 mt-1">Mã Sứ giả này đã tồn tại trên hệ thống!</p>
         </div>
 
@@ -1301,7 +1301,7 @@
       suGiaInput.classList.remove('border-red-600');
       return false;
     }
-    var fmtOk = /^\d{2}SG[A-Z]{2,}$/.test(norm);
+    var fmtOk = /^\d{4}SG[A-Z]{2,}$/.test(norm);
     suGiaFmtErr.classList.toggle('hidden', fmtOk);
     if (!fmtOk) {
       suGiaDupState = false;
@@ -1464,9 +1464,9 @@
       }
       suGiaCode = normalizeSuGiaCode(suGiaCode);
       suGiaInput.value = suGiaCode;
-      if (!suGiaCode || !/^\d{2}SG[A-Z]{2,}$/.test(suGiaCode)) {
+      if (!suGiaCode || !/^\d{4}SG[A-Z]{2,}$/.test(suGiaCode)) {
         suGiaInput.focus();
-        showPopup('Sai quy tắc Mã Sứ giả', 'Mã Sứ giả phải đúng dạng: <strong>2 số nhóm tổng + SG + Họ tên viết liền không dấu</strong> (Ví dụ: <strong>03SGPHAMVANNGUYENQUY</strong>).');
+        showPopup('Sai quy tắc Mã Sứ giả', 'Mã Sứ giả phải đúng dạng: <strong>4 số mã đại sứ + SG + Họ tên viết liền in hoa không dấu</strong> (Ví dụ: <strong>0310SGPHAMTHIHONGGIANG</strong>).');
         return;
       }
       var sgDup = await validateSuGiaField();
