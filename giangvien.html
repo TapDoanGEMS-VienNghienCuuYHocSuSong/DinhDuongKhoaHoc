@@ -55,9 +55,15 @@
         <div class="text-xs font-bold uppercase text-[#0077CC]">Xin chào Giảng viên</div>
         <h2 id="gvNameDisplay" class="text-2xl font-extrabold text-[#00338D] mt-1">PGS.TS Nguyễn Thị Minh Nguyệt</h2>
         <p class="text-sm text-slate-600 mt-1">Tải file mẫu chuẩn (.csv), mở bằng Excel để điền nội dung và tải lên — hệ thống sẽ tự động nhận diện và đồng bộ ngay lập tức.</p>
-        <div class="mt-4 flex justify-center">
+        <div class="mt-4 flex flex-wrap justify-center gap-2.5">
           <button type="button" id="checkGeminiBtn" class="bg-[#EAF5FF] text-[#0057B8] border border-[#0094E8] text-xs font-bold px-5 py-2 rounded-full hover:bg-sky-100">
             Kiểm tra kết nối Gemini API (Trợ Lý Dinh Dưỡng)
+          </button>
+          <button type="button" id="checkVectorDbBtn" class="bg-indigo-50 text-indigo-800 border border-indigo-300 text-xs font-bold px-5 py-2 rounded-full hover:bg-indigo-100">
+            Kiểm tra Vector DB &amp; Kho AI
+          </button>
+          <button type="button" id="exportCrmBackupBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-full shadow">
+            Sao lưu &amp; Tải danh sách CRM học viên (.csv)
           </button>
         </div>
       </div>
@@ -126,6 +132,70 @@
               <input type="file" accept=".csv" class="hidden" onchange="handleCsvUpload(event, 'resources')">
             </label>
           </div>
+        </div>
+      </div>
+
+      <!-- MUC 5: Kho Kien Thuc Khoa Hoc Chuan (Google Sheet Kho_KienThuc_AI + Vector DB RAG) -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-[#0057B8]/30 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-100 pb-4">
+          <div>
+            <div class="text-xs font-extrabold uppercase text-[#0057B8]">MỤC 5 (MỚI) • KHO TRI THỨC CHO TRỢ LÝ DINH DƯỠNG</div>
+            <h3 class="text-lg font-extrabold text-[#00338D]">Kho Kiến Thức Khoa Học Chuẩn (Vector DB + Google Sheet dự phòng)</h3>
+            <p class="text-xs text-slate-600 mt-1">Tài liệu tải lên luôn được lưu an toàn trong tab <strong>Kho_KienThuc_AI</strong> trên Google Sheet. Nếu đã kết nối Supabase / Qdrant / Pinecone, hệ thống tự động tạo vector và đồng bộ luôn; nếu chưa kết nối, Trợ Lý vẫn trả lời trực tiếp từ Google Sheet.</p>
+          </div>
+          <div class="flex flex-col sm:items-end gap-2 shrink-0">
+            <div class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+              Kho_KienThuc_AI: <span id="statAiKnowledge">0</span> đoạn • <span id="statVectorBadge">Chưa kiểm tra Vector DB</span>
+            </div>
+            <button type="button" id="syncVectorDbBtn" class="btn-ocean-3d text-white text-xs font-bold px-5 py-2 rounded-full">
+              Đồng bộ toàn bộ tài liệu lên Vector DB
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Cach A: Nap bang CSV -->
+          <div class="bg-[#F7FBFF] border border-sky-200 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="text-xs font-extrabold text-[#00338D] uppercase mb-1">Cách A: Tải lên file bảng tính (.csv)</div>
+              <p class="text-xs text-slate-600 mb-3">Phù hợp khi bạn đã soạn sẵn nhiều mục kiến thức dinh dưỡng, thực phẩm, nghiên cứu bằng Excel.</p>
+              <label class="block text-xs font-bold text-[#00338D] mb-1">Chế độ cập nhật:</label>
+              <select id="knowledgeCsvMode" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs font-semibold">
+                <option value="append" selected>Ghi thêm (giữ nguyên các tài liệu đã nạp)</option>
+                <option value="replace">Thay thế toàn bộ Kho_KienThuc_AI</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <button type="button" onclick="downloadTemplate('knowledge')" class="w-full bg-[#EAF5FF] text-[#0057B8] border border-[#0094E8] text-xs font-bold py-2.5 rounded-xl hover:bg-sky-100">Tải file mẫu Kho Kiến Thức AI (.csv)</button>
+              <label class="block w-full text-center btn-ocean-3d text-white text-xs font-bold py-2.5 rounded-xl cursor-pointer">
+                Chọn tệp CSV nạp vào Kho AI
+                <input type="file" accept=".csv" class="hidden" onchange="handleCsvUpload(event, 'knowledge')">
+              </label>
+            </div>
+          </div>
+
+          <!-- Cach B: Tai len .txt / .md hoac dan truc tiep -->
+          <form id="knowledgeDocForm" class="bg-[#F7FBFF] border border-sky-200 rounded-2xl p-5 space-y-3">
+            <div class="text-xs font-extrabold text-[#00338D] uppercase">Cách B: Tải tệp .txt / .md hoặc dán tài liệu khoa học</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="kdTitle" required placeholder="Tiêu đề tài liệu *" class="rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs">
+              <input type="text" id="kdCategory" placeholder="Chuyên đề (VD: Vitamin và Khoáng chất)" class="rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input type="text" id="kdSession" placeholder="Buổi học (VD: Buổi 3)" class="rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs">
+              <input type="text" id="kdSource" placeholder="Nguồn trích dẫn (VD: WHO / Viện DD)" class="rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs">
+              <input type="url" id="kdLink" placeholder="Link tham khảo (nếu có)" class="rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs">
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="bg-white border border-[#0094E8] text-[#0057B8] text-xs font-bold px-3.5 py-1.5 rounded-full cursor-pointer hover:bg-sky-50">
+                Chọn tệp .txt / .md
+                <input type="file" id="kdFileInput" accept=".txt,.md,text/plain" class="hidden">
+              </label>
+              <span class="text-[11px] text-slate-500">Với PDF/Word, hãy sao chép văn bản rồi dán vào ô bên dưới.</span>
+            </div>
+            <textarea id="kdText" rows="4" required placeholder="Dán nội dung tài liệu khoa học chuẩn vào đây (hệ thống tự động tách đoạn ~900 ký tự để Trợ Lý tìm kiếm chính xác)..." class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs"></textarea>
+            <button type="submit" id="kdSubmitBtn" class="w-full btn-ocean-3d text-white text-xs font-bold py-2.5 rounded-xl">Nạp tài liệu vào Kho AI (Sheet + Vector DB)</button>
+          </form>
         </div>
       </div>
 
@@ -200,6 +270,10 @@ window.downloadTemplate = function(type) {
       'TL01,"Buổi 1","Slide bài giảng","Slide Buổi 1: Nền tảng sống và ăn uống cân bằng","Slide tóm tắt bài giảng Buổi 1","https://drive.google.com/...","PGS.TS Nguyễn Thị Minh Nguyệt"\n' +
       'TL02,"Chung","Sách / Ebook","Sách Dinh Dưỡng Khoa Học Gia Đình","Tài liệu đọc thêm chuyên sâu","https://drive.google.com/...","Viện LIMES"\n' +
       'TL03,"Buổi 2","Video","Video phân tích thực đơn mâm cơm Việt","Video hướng dẫn thực hành","https://www.youtube.com/watch?v=VIDEO_ID","Viện LIMES"\n';
+  } else if (type === 'knowledge') {
+    filename = 'Mau_Kho_KienThuc_AI.csv';
+    csv = 'Ma_Tai_Lieu,Buoi_Hoc,Chuyen_De,Tieu_De,Noi_Dung_Chuan,Nguon_Trich_Dan,Link_Tham_Khao\n' +
+      'KT01,"Buổi 3","Vi chất dinh dưỡng","Vitamin trong quả cam","Trong 100g cam tươi giàu vitamin C (khoảng 50-53mg theo USDA), hỗ trợ miễn dịch và tăng hấp thu sắt từ thực vật; ngoài ra cung cấp folate (vitamin B9), thiamine (B1), lượng nhỏ vitamin A (beta-carotene) và kali.","USDA FoodData Central / Tài liệu Viện LIMES","https://fdc.nal.usda.gov/"\n';
   } else {
     filename = 'Mau_DeThi_CuoiKhoa.csv';
     csv = 'Ma_Cau,Cau_Hoi,Dap_An_A,Dap_An_B,Dap_An_C,Dap_An_D,Dap_An_Dung\n' +
@@ -223,12 +297,13 @@ window.handleCsvUpload = function(ev, type) {
       if (type === 'lessons') mapped.push({ buoi: r[0], ngay: r[1], tieuDe: r[2], tomTat: r[3], youtubeUrl: r[4], taiLieuUrl: r[5] });
       else if (type === 'quizzes') mapped.push({ buoi: r[0], cauHoi: r[1], a: r[2], b: r[3], c: r[4], d: r[5], dapAn: r[6], giaiThich: r[7] });
       else if (type === 'resources') mapped.push({ id: r[0], buoi: r[1], theLoai: r[2], tieuDe: r[3], moTa: r[4], link: r[5], nguon: r[6] });
+      else if (type === 'knowledge') mapped.push({ id: r[0], buoi: r[1], chuyenDe: r[2], tieuDe: r[3], noiDung: r[4], nguon: r[5], link: r[6] });
       else mapped.push({ id: r[0], cauHoi: r[1], a: r[2], b: r[3], c: r[4], d: r[5], dapAn: r[6] });
     }
     try {
       var res = await fetch(window.GEMS_YEP_API_URL, {
         method: 'POST',
-        body: JSON.stringify({ action: 'lecturerUpload', username: gvAuth.username, password: gvAuth.password, targetType: type, rows: mapped })
+        body: JSON.stringify({ action: 'lecturerUpload', username: gvAuth.username, password: gvAuth.password, targetType: type, mode: (type === 'knowledge' && document.getElementById('knowledgeCsvMode')) ? document.getElementById('knowledgeCsvMode').value : 'replace', rows: mapped })
       });
       var data = await res.json();
       if (data.status === 'success') {
@@ -236,6 +311,11 @@ window.handleCsvUpload = function(ev, type) {
         if (type === 'quizzes') document.getElementById('statQuizzes').textContent = mapped.length;
         if (type === 'exam') document.getElementById('statExam').textContent = mapped.length;
         if (type === 'resources') document.getElementById('statResources').textContent = mapped.length;
+        if (type === 'knowledge') {
+          var kEl = document.getElementById('statAiKnowledge');
+          var modeK = document.getElementById('knowledgeCsvMode') ? document.getElementById('knowledgeCsvMode').value : 'append';
+          kEl.textContent = modeK === 'replace' ? mapped.length : ((parseInt(kEl.textContent, 10) || 0) + mapped.length);
+        }
         showGvPopup('Cập nhật thành công!', data.message);
       } else {
         showGvPopup('Thông báo lỗi', data.message || 'Không thể cập nhật.');
@@ -289,6 +369,8 @@ document.getElementById('gvLoginForm').addEventListener('submit', async function
       document.getElementById('statQuizzes').textContent = (data.quizzes || []).length;
       document.getElementById('statExam').textContent = (data.exam || []).length;
       document.getElementById('statResources').textContent = (data.resources || []).length;
+      document.getElementById('statAiKnowledge').textContent = data.aiKnowledgeCount || 0;
+      document.getElementById('statVectorBadge').textContent = data.vectorConfigured ? ('Vector DB: ' + String(data.vectorProvider || '').toUpperCase()) : 'Đang dùng Google Sheet';
       document.getElementById('statBusy').textContent = data.busyCount || 0;
       var bl = data.busyLearners || [];
       document.getElementById('busyListBox').innerHTML = bl.length
@@ -319,6 +401,120 @@ document.getElementById('checkGeminiBtn').addEventListener('click', async functi
     }
   } catch (e) { showGvPopup('Lỗi kết nối', 'Không thể gọi máy chủ kiểm tra lúc này.'); }
   finally { btn.disabled = false; btn.textContent = 'Kiểm tra kết nối Gemini API (Trợ Lý Dinh Dưỡng)'; }
+});
+
+document.getElementById('exportCrmBackupBtn').addEventListener('click', async function() {
+  if (!gvAuth) return;
+  var btn = this; btn.disabled = true; btn.textContent = 'Đang đồng bộ & tạo tệp sao lưu...';
+  try {
+    var res = await fetch(window.GEMS_YEP_API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'exportBackupCsv', username: gvAuth.username, password: gvAuth.password })
+    });
+    var d = await res.json();
+    if (d.status === 'success' && d.csv) {
+      var blob = new Blob(['\uFEFF' + d.csv], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = d.filename || 'SaoLuu_CRM_DDKH.csv'; a.click();
+      showGvPopup('Sao lưu thành công!', 'Đã đồng bộ kho lưu trữ an toàn và tải về <strong>' + d.count + ' học viên</strong> (bao gồm cả học viên đã xóa khỏi danh sách chính để chăm sóc sau này).');
+    } else {
+      showGvPopup('Thông báo', d.message || 'Không thể tải bản sao lưu lúc này.');
+    }
+  } catch (e) { showGvPopup('Lỗi kết nối', 'Không thể kết nối máy chủ lúc này.'); }
+  finally { btn.disabled = false; btn.textContent = 'Sao lưu & Tải danh sách CRM học viên (.csv)'; }
+});
+
+document.getElementById('checkVectorDbBtn').addEventListener('click', async function() {
+  var btn = this; btn.disabled = true; btn.textContent = 'Đang kiểm tra Vector DB...';
+  try {
+    var res = await fetch(window.GEMS_YEP_API_URL + '?action=checkVectorDb&_t=' + Date.now(), { cache: 'no-store' });
+    var d = await res.json();
+    var st = d.sheetStats || {};
+    var badge = d.status === 'connected'
+      ? ('Vector DB: ' + String(d.provider || '').toUpperCase() + ' (' + (d.vectorCount || 0) + ' vector)')
+      : (d.status === 'not_configured' ? 'Đang dùng Google Sheet' : 'Lỗi Vector DB (dùng Sheet)');
+    document.getElementById('statVectorBadge').textContent = badge;
+    if (typeof st.aiKnowledge === 'number') document.getElementById('statAiKnowledge').textContent = st.aiKnowledge;
+    showGvPopup(
+      d.status === 'connected' ? 'Vector DB đã sẵn sàng!' : 'Trạng thái Kho Tri Thức AI',
+      '<div class="text-left space-y-2 text-xs">' +
+        '<div>' + (d.message || '') + '</div>' +
+        '<div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-1">' +
+          '<div><strong>Dữ liệu dự phòng trên Google Sheet:</strong></div>' +
+          '<div>• Kho_KienThuc_AI: <strong>' + (st.aiKnowledge || 0) + '</strong> đoạn</div>' +
+          '<div>• TaiLieu_KhoaHoc: <strong>' + (st.lessons || 0) + '</strong> buổi học</div>' +
+          '<div>• Kho_TaiLieu_MoRong: <strong>' + (st.resources || 0) + '</strong> tài liệu</div>' +
+          '<div>• CauHinh_Bot_FAQ: <strong>' + (st.faq || 0) + '</strong> câu FAQ</div>' +
+        '</div>' +
+      '</div>'
+    );
+  } catch (e) { showGvPopup('Lỗi kết nối', 'Không thể kiểm tra trạng thái Vector DB lúc này.'); }
+  finally { btn.disabled = false; btn.textContent = 'Kiểm tra Vector DB & Kho AI'; }
+});
+
+document.getElementById('syncVectorDbBtn').addEventListener('click', async function() {
+  if (!gvAuth) return;
+  var btn = this; btn.disabled = true; btn.textContent = 'Đang tạo embedding & đồng bộ...';
+  try {
+    var res = await fetch(window.GEMS_YEP_API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'syncVectorDb', username: gvAuth.username, password: gvAuth.password })
+    });
+    var d = await res.json();
+    if (d.status === 'success') {
+      document.getElementById('statVectorBadge').textContent = 'Vector DB: ' + String(d.provider || '').toUpperCase() + ' (' + (d.upserted || 0) + ' vector)';
+      showGvPopup('Đồng bộ Vector DB thành công!', d.message);
+    } else {
+      showGvPopup('Chưa đồng bộ được Vector DB', d.message || 'Vui lòng kiểm tra cấu hình Vector DB.');
+    }
+  } catch (e) { showGvPopup('Lỗi kết nối', 'Không thể kết nối máy chủ để đồng bộ lúc này.'); }
+  finally { btn.disabled = false; btn.textContent = 'Đồng bộ toàn bộ tài liệu lên Vector DB'; }
+});
+
+document.getElementById('kdFileInput').addEventListener('change', function(ev) {
+  var file = ev.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('kdText').value = String(e.target.result || '').replace(/^\uFEFF/, '');
+    if (!document.getElementById('kdTitle').value.trim()) {
+      document.getElementById('kdTitle').value = file.name.replace(/\.(txt|md)$/i, '');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+  ev.target.value = '';
+});
+
+document.getElementById('knowledgeDocForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  if (!gvAuth) return;
+  var btn = document.getElementById('kdSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Đang tách đoạn & lưu...';
+  try {
+    var res = await fetch(window.GEMS_YEP_API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'uploadKnowledgeDoc',
+        username: gvAuth.username,
+        password: gvAuth.password,
+        title: document.getElementById('kdTitle').value.trim(),
+        category: document.getElementById('kdCategory').value.trim() || 'Khoa học dinh dưỡng',
+        session: document.getElementById('kdSession').value.trim() || 'Chung',
+        source: document.getElementById('kdSource').value.trim(),
+        link: document.getElementById('kdLink').value.trim(),
+        text: document.getElementById('kdText').value.trim()
+      })
+    });
+    var d = await res.json();
+    if (d.status === 'success') {
+      var kEl = document.getElementById('statAiKnowledge');
+      kEl.textContent = (parseInt(kEl.textContent, 10) || 0) + (d.chunksCreated || 0);
+      document.getElementById('knowledgeDocForm').reset();
+      showGvPopup('Đã nạp tài liệu vào Kho AI!', d.message);
+    } else {
+      showGvPopup('Thông báo lỗi', d.message || 'Không thể nạp tài liệu lúc này.');
+    }
+  } catch (err) { showGvPopup('Lỗi kết nối', 'Không thể kết nối máy chủ lúc này.'); }
+  finally { btn.disabled = false; btn.textContent = 'Nạp tài liệu vào Kho AI (Sheet + Vector DB)'; }
 });
 
 document.getElementById('gvLogoutBtn').addEventListener('click', function() {

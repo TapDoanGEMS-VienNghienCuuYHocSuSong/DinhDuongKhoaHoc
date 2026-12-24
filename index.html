@@ -586,7 +586,7 @@
 
   <!-- Floating Auto-Reply Assistant with Official Circular Bot Logo (Chi hien thi sau khi dang nhap) -->
   <div id="botFloatContainer" class="hidden fixed bottom-5 right-5 z-50 flex flex-col items-end">
-    <div id="botPanel" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border-2 border-[#0094E8] overflow-hidden">
+    <div id="botPanel" class="hidden mb-3 w-[calc(100vw-2.25rem)] max-w-sm sm:w-96 bg-white rounded-3xl shadow-2xl border-2 border-[#0094E8] overflow-hidden">
       <div class="ocean-panel text-white px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <img src="./assets/logo_bot_dinh_duong.png" alt="Trợ Lý Dinh Dưỡng" class="w-10 h-10 rounded-full object-cover border border-[#F5DC89] shadow">
@@ -597,7 +597,7 @@
         </div>
         <button type="button" id="closeBotBtn" class="text-white/80 hover:text-white text-xs font-bold px-2">Đóng</button>
       </div>
-      <div id="botMessages" class="p-3.5 h-64 overflow-y-auto space-y-2.5 text-xs bg-[#F7FBFF]"></div>
+      <div id="botMessages" class="p-3.5 h-72 sm:h-80 overflow-y-auto space-y-2.5 text-[13px] leading-relaxed bg-[#F7FBFF]"></div>
       <div class="px-3 py-2 bg-white border-t border-sky-100 flex flex-wrap gap-1.5">
         <button type="button" class="bot-quick bg-[#EAF5FF] text-[#0057B8] text-[11px] font-bold px-2.5 py-1 rounded-full">Lịch học</button>
         <button type="button" class="bot-quick bg-[#EAF5FF] text-[#0057B8] text-[11px] font-bold px-2.5 py-1 rounded-full">Tài liệu</button>
@@ -2269,10 +2269,83 @@
 
   // Bot Widget
   var botPanel = document.getElementById('botPanel'), botMessages = document.getElementById('botMessages');
-  function appendBotMsg(text, isUser) {
+  function cleanBotRawMarkdown(rawText) {
+    var s = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    var urls = [];
+    s = s.replace(/https?:\/\/[^\s)\]>]+/gi, function (m) {
+      var trail = '';
+      var tm = m.match(/([.,;:!?]+)$/);
+      if (tm) { trail = tm[1]; m = m.slice(0, -trail.length); }
+      var idx = urls.length; urls.push(m);
+      return '@@BURL_' + idx + '@@' + trail;
+    });
+    s = s.replace(/\[([^\]\n]+)\]\((@@BURL_\d+@@)\)/g, '$1 ($2)');
+    s = s.replace(/```[a-zA-Z0-9_-]*\n?/g, '').replace(/```/g, '').replace(/`/g, '');
+    s = s.replace(/^\s*#{1,6}\s+/gm, '');
+    s = s.replace(/^([ \t]*)[\*\-\+]\s+/gm, '$1• ');
+    s = s.replace(/\*\*([\s\S]*?)\*\*/g, '[[B]]$1[[/B]]');
+    s = s.replace(/__([\s\S]*?)__/g, '[[B]]$1[[/B]]');
+    s = s.replace(/(^|[\s(\[])\*([^\n*]+?)\*(?=[\s.,;:!?)\]]|$)/g, '$1$2');
+    s = s.replace(/\*+/g, '');
+    s = s.replace(/@@BURL_(\d+)@@/g, function (_, i) { return urls[Number(i)] || ''; });
+    return s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function escapeAndLinkifyLine(rawLine) {
+    var urls = [];
+    var withTokens = String(rawLine || '').replace(/https?:\/\/[^\s)\]>]+/gi, function (m) {
+      var trail = '';
+      var tm = m.match(/([.,;:!?]+)$/);
+      if (tm) { trail = tm[1]; m = m.slice(0, -trail.length); }
+      var idx = urls.length; urls.push(m);
+      return '@@LNK_' + idx + '@@' + trail;
+    });
+    var safe = escHtml(withTokens);
+    safe = safe.replace(/\[\[B\]\]([\s\S]*?)\[\[\/B\]\]/g, '<strong class="text-[#00338D]">$1</strong>');
+    safe = safe.replace(/@@LNK_(\d+)@@/g, function (_, i) {
+      var u = urls[Number(i)] || '';
+      if (!/^https?:\/\//i.test(u)) return '';
+      var su = escHtml(u);
+      return '<a href="' + su + '" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-[#0057B8] break-all">' + su + '</a>';
+    });
+    return safe;
+  }
+  function formatBotMessageHtml(rawText) {
+    var cleaned = cleanBotRawMarkdown(rawText);
+    var lines = cleaned.split('\n');
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var trimmed = lines[i].trim();
+      if (!trimmed) {
+        out.push('<div class="h-1.5"></div>');
+        continue;
+      }
+      var bulletM = trimmed.match(/^•\s+(.*)$/);
+      if (bulletM) {
+        var htmlPart = escapeAndLinkifyLine(bulletM[1]);
+        if (htmlPart.indexOf('<strong') < 0) {
+          var lblM = htmlPart.match(/^([^:<]{2,55}:)\s*(.*)$/);
+          if (lblM) htmlPart = '<strong class="text-[#00338D]">' + lblM[1] + '</strong> ' + lblM[2];
+        }
+        out.push('<div class="flex items-start gap-1.5 my-1"><span class="text-[#0057B8] font-extrabold shrink-0 leading-snug">•</span><span class="flex-1">' + htmlPart + '</span></div>');
+      } else {
+        out.push('<div class="my-0.5">' + escapeAndLinkifyLine(trimmed) + '</div>');
+      }
+    }
+    return out.join('');
+  }
+  function appendBotMsg(text, isUser, meta) {
     var d = document.createElement('div');
-    d.className = isUser ? 'ml-auto max-w-[85%] bg-[#0057B8] text-white rounded-2xl px-3 py-2' : 'mr-auto max-w-[90%] bg-white border border-sky-200 text-[#002366] rounded-2xl px-3 py-2 whitespace-pre-line';
-    d.textContent = text;
+    if (isUser) {
+      d.className = 'ml-auto max-w-[85%] bg-[#0057B8] text-white rounded-2xl px-3.5 py-2 shadow-sm';
+      d.textContent = text;
+    } else {
+      d.className = 'mr-auto max-w-[94%] bg-white border border-sky-200 text-[#002366] rounded-2xl px-3.5 py-2.5 shadow-sm';
+      var htmlBody = formatBotMessageHtml(text);
+      if (meta && meta.sourceLabel) {
+        htmlBody += '<div class="mt-2 pt-1.5 border-t border-sky-100 text-[10px] font-semibold text-[#0077CC]">Nguồn: ' + escHtml(meta.sourceLabel) + '</div>';
+      }
+      d.innerHTML = htmlBody;
+    }
     botMessages.appendChild(d);
     botMessages.scrollTop = botMessages.scrollHeight;
   }
@@ -2338,13 +2411,13 @@
       var d = await res.json();
       typingEl.remove();
       if (d && d.status === 'success' && d.answer) {
-        appendBotMsg(d.answer, false);
+        appendBotMsg(d.answer, false, d.sourceLabel ? { sourceLabel: d.sourceLabel } : null);
       } else {
-        appendBotMsg(localBotFallback(qRaw), false);
+        appendBotMsg(localBotFallback(qRaw), false, { sourceLabel: 'Giải đáp nhanh khóa học' });
       }
     } catch (err) {
       typingEl.remove();
-      appendBotMsg(localBotFallback(qRaw), false);
+      appendBotMsg(localBotFallback(qRaw), false, { sourceLabel: 'Giải đáp nhanh khóa học' });
     }
   }
 
