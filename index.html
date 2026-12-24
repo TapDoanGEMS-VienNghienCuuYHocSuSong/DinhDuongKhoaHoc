@@ -140,6 +140,34 @@
     .bot-float-ring {
       animation: goldenAuraPulse 3.2s ease-in-out infinite;
     }
+
+    /* Interactive Affiliate Mind Map Tree Styles */
+    .aff-tree-children {
+      position: relative;
+      margin-left: 1.5rem;
+      padding-left: 1.25rem;
+      border-left: 2px solid #7DD3FC;
+    }
+    .aff-tree-branch {
+      position: relative;
+      margin-top: 0.75rem;
+    }
+    .aff-tree-branch::before {
+      content: "";
+      position: absolute;
+      left: -1.25rem;
+      top: 1.65rem;
+      width: 1.25rem;
+      height: 2px;
+      background: #7DD3FC;
+    }
+    .aff-node-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .aff-node-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0, 87, 184, 0.16);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-sky-100">
@@ -269,6 +297,23 @@
               </div>
               <p id="avatarPreviewHint" class="hidden text-xs font-semibold text-amber-700">Bạn đang xem trước ảnh mới. Hãy bấm “Xác nhận lưu ảnh mới” để lưu hoặc “Quay lại ảnh cũ” để hủy.</p>
             </div>
+          </div>
+
+          <!-- Interactive Affiliate Mind Map Tree (So do Affiliate theo tung tang F0 -> F1 -> F2 -> F3...) -->
+          <div id="affiliateMindMapCard" class="bg-gradient-to-br from-[#F0F8FF] via-white to-[#FFFDF5] border-2 border-[#0094E8]/40 rounded-3xl p-4 sm:p-6 shadow-md space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-100 pb-3">
+              <div>
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#0077CC]">SƠ ĐỒ AFFILIATE ĐA TẦNG (MIND MAP)</div>
+                <h3 class="text-lg font-extrabold text-[#00338D]">Mạng lưới nhân duyên theo link gốc của bạn</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Nhấn nút <strong>Mở nhánh / Ẩn nhánh</strong> ở từng hồ sơ để xem hoặc thu gọn các tầng F1, F2, F3... từ trên xuống.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="affExpandAllBtn" class="bg-[#EAF5FF] hover:bg-sky-100 text-[#0057B8] border border-[#0094E8] text-xs font-bold px-3.5 py-1.5 rounded-full transition">Mở tất cả</button>
+                <button type="button" id="affCollapseAllBtn" class="bg-white hover:bg-slate-50 text-slate-700 border border-sky-200 text-xs font-bold px-3.5 py-1.5 rounded-full transition">Thu gọn</button>
+              </div>
+            </div>
+            <div id="affiliateStatsBar" class="flex flex-wrap gap-2 text-xs font-bold"></div>
+            <div id="affiliateMindMapBody" class="overflow-x-auto pb-2"></div>
           </div>
 
           <!-- Peer Profiles Feed with Client-Side Search & Pagination (6/page) -->
@@ -747,7 +792,7 @@
 <script>
 (function () {
   window.__GEMS_LIVE_DATA_LOADED = false;
-  var ambassadors = [], registeredInviters = [], lessonsData = [], resourcesData = [], activeResourceFilter = 'Tất cả', faqData = [], quizzesData = [], examData = [], communityMembers = [], leaderboardMembers = [];
+  var ambassadors = [], registeredInviters = [], lessonsData = [], resourcesData = [], activeResourceFilter = 'Tất cả', faqData = [], quizzesData = [], examData = [], communityMembers = [], leaderboardMembers = [], affiliateTreeNodes = [], affExpandedSet = new Set();
   var zaloGroupUrl = (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.zaloGroupUrl) || 'https://zalo.me/g/desl4ddvaueuohxr3y9q';
   var registeredPhoneHashes = new Set(), registeredEmailHashes = new Set(), registeredCodeHashes = new Set();
   var phoneDupState = false, emailDupState = false, suGiaDupState = false, loggedInMember = null;
@@ -1778,13 +1823,146 @@
     });
   }
 
+  function getRoleBadgeClass(role) {
+    var r = removeVietnameseTones(role || '');
+    if (r.indexOf('dai su') >= 0) return 'bg-gradient-to-r from-[#B88A2E] to-[#E6C15A] text-[#002366]';
+    if (r.indexOf('su gia') >= 0) return 'bg-[#0057B8] text-white';
+    if (r.indexOf('cong su') >= 0) return 'bg-emerald-600 text-white';
+    return 'bg-sky-100 text-[#00338D]';
+  }
+
+  function renderAffiliateMindMap() {
+    var statsBar = document.getElementById('affiliateStatsBar');
+    var bodyBox = document.getElementById('affiliateMindMapBody');
+    if (!bodyBox || !statsBar) return;
+    if (!loggedInMember) {
+      statsBar.innerHTML = '';
+      bodyBox.innerHTML = '';
+      return;
+    }
+
+    var nodes = (affiliateTreeNodes && affiliateTreeNodes.length) ? affiliateTreeNodes.slice() : [];
+    // Fallback: build from communityMembers if backend doesn't return affiliateTreeNodes yet
+    if (!nodes.length && communityMembers.length) {
+      var me = communityMembers.find(function (m) { return m.code === loggedInMember.code; });
+      if (me) nodes.push({ code: me.code, fullName: me.fullName, role: me.role, province: me.province, avatarUrl: me.avatarUrl, points: me.points, invitedCount: me.invitedCount, quizzesDoneCount: me.quizzesDoneCount, examPercent: me.examPercent, depth: 0, parentCode: '' });
+      communityMembers.forEach(function (m) {
+        if (m.code === loggedInMember.code) return;
+        nodes.push({ code: m.code, fullName: m.fullName, role: m.role, province: m.province, avatarUrl: m.avatarUrl, points: m.points, invitedCount: m.invitedCount, quizzesDoneCount: m.quizzesDoneCount, examPercent: m.examPercent, depth: 1, parentCode: m.invitedByCode || loggedInMember.code });
+      });
+    }
+
+    if (!nodes.length) {
+      statsBar.innerHTML = '';
+      bodyBox.innerHTML = '<div class="text-center text-xs text-slate-500 py-6 bg-slate-50 rounded-2xl border border-dashed border-sky-200">Bạn chưa có thành viên nào trong sơ đồ. Hãy vào tab <strong>Tạo link mời</strong> để chia sẻ nhân duyên nhé!</div>';
+      return;
+    }
+
+    var nodeMap = {};
+    var childrenMap = {};
+    var depthCounts = {};
+    nodes.forEach(function (n) {
+      nodeMap[n.code] = n;
+      var d = Number(n.depth) || 0;
+      if (d > 0) depthCounts[d] = (depthCounts[d] || 0) + 1;
+      if (n.parentCode && n.parentCode !== n.code) {
+        if (!childrenMap[n.parentCode]) childrenMap[n.parentCode] = [];
+        childrenMap[n.parentCode].push(n);
+      }
+    });
+
+    // Stats chips
+    var totalDownline = Math.max(0, nodes.length - 1);
+    var statHtml = '<span class="bg-[#00338D] text-[#FFF3BD] px-3 py-1 rounded-full">Tổng mạng lưới: ' + totalDownline + ' thành viên</span>';
+    Object.keys(depthCounts).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (d) {
+      statHtml += '<span class="bg-[#EAF5FF] text-[#0057B8] border border-sky-200 px-3 py-1 rounded-full">Tầng F' + d + ': ' + depthCounts[d] + ' người</span>';
+    });
+    statsBar.innerHTML = statHtml;
+
+    function buildBranchHtml(node) {
+      var kids = childrenMap[node.code] || [];
+      var hasKids = kids.length > 0;
+      var isExp = affExpandedSet.has(node.code);
+      var av = node.avatarUrl || './assets/logo_vien_limes_goc.png';
+      var isRoot = (Number(node.depth) === 0);
+      var levelBadge = isRoot ? 'GỐC (BẠN)' : ('F' + node.depth);
+      var borderCls = isRoot ? 'border-2 border-[#D4AF37] bg-gradient-to-r from-[#FFFDF2] to-[#F0F8FF]' : 'border border-sky-200 bg-white';
+
+      var html = '<div class="aff-node-card ' + borderCls + ' rounded-2xl p-3 shadow-sm flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 min-w-[260px]">' +
+        '<div class="flex items-center gap-3 min-w-0">' +
+          '<div class="relative shrink-0">' +
+            '<img src="' + escHtml(av) + '" alt="' + escHtml(node.fullName) + '" class="w-11 h-11 rounded-full object-cover border-2 ' + (isRoot ? 'border-[#D4AF37]' : 'border-[#0094E8]') + ' shadow-sm">' +
+            '<span class="absolute -bottom-1 -right-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow ' + (isRoot ? 'bg-[#D4AF37] text-[#002366]' : 'bg-[#00338D] text-white') + '">' + levelBadge + '</span>' +
+          '</div>' +
+          '<div class="min-w-0">' +
+            '<div class="font-extrabold text-xs sm:text-sm text-[#00338D] truncate">' + escHtml(node.fullName) + '</div>' +
+            '<div class="flex flex-wrap items-center gap-1.5 mt-0.5">' +
+              '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ' + getRoleBadgeClass(node.role) + '">' + escHtml(node.role || 'Học viên') + '</span>' +
+              '<span class="text-[10px] font-mono font-semibold text-slate-500">' + escHtml(node.code) + '</span>' +
+            '</div>' +
+            '<div class="text-[10px] font-semibold text-slate-500 mt-0.5">' +
+              (node.province ? escHtml(node.province) + ' • ' : '') +
+              'Điểm: <strong class="text-[#0057B8]">' + (node.points || 0) + '</strong>' +
+              (node.quizzesDoneCount ? ' • Ôn: ' + node.quizzesDoneCount : '') +
+              (node.examPercent ? ' • Thi: ' + node.examPercent + '%' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      if (hasKids) {
+        html += '<button type="button" data-aff-toggle="' + escHtml(node.code) + '" class="aff-toggle-btn shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full border transition ' +
+          (isExp ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100' : 'bg-[#EAF5FF] text-[#0057B8] border-[#0094E8] hover:bg-sky-100') + '">' +
+          (isExp ? ('▾ Ẩn ' + kids.length + ' nhánh') : ('▸ Mở ' + kids.length + ' nhánh')) +
+        '</button>';
+      }
+      html += '</div>';
+
+      if (hasKids && isExp) {
+        html += '<div class="aff-tree-children">';
+        kids.forEach(function (k) {
+          html += '<div class="aff-tree-branch">' + buildBranchHtml(k) + '</div>';
+        });
+        html += '</div>';
+      }
+      return html;
+    }
+
+    var rootNode = nodeMap[loggedInMember.code] || nodes[0];
+    bodyBox.innerHTML = buildBranchHtml(rootNode);
+
+    Array.from(bodyBox.querySelectorAll('.aff-toggle-btn')).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var c = btn.getAttribute('data-aff-toggle');
+        if (affExpandedSet.has(c)) affExpandedSet.delete(c);
+        else affExpandedSet.add(c);
+        renderAffiliateMindMap();
+      });
+    });
+  }
+
+  var affExpAll = document.getElementById('affExpandAllBtn');
+  if (affExpAll) {
+    affExpAll.addEventListener('click', function () {
+      (affiliateTreeNodes || []).forEach(function (n) { affExpandedSet.add(n.code); });
+      renderAffiliateMindMap();
+    });
+  }
+  var affColAll = document.getElementById('affCollapseAllBtn');
+  if (affColAll) {
+    affColAll.addEventListener('click', function () {
+      affExpandedSet.clear();
+      if (loggedInMember) affExpandedSet.add(loggedInMember.code);
+      renderAffiliateMindMap();
+    });
+  }
+
   function loadCommunityData() {
     var apiUrl = window.GEMS_YEP_API_URL || '';
     if (!loggedInMember || !apiUrl || apiUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') >= 0) return;
     fetch(apiUrl + '?action=communityData&viewerCode=' + encodeURIComponent(loggedInMember.code) + '&_t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (d && d.status === 'ok') { communityMembers = d.members || []; leaderboardMembers = d.leaderboard || d.members || []; renderLeaderboardAndCommunity(); }
+        if (d && d.status === 'ok') { communityMembers = d.members || []; leaderboardMembers = d.leaderboard || d.members || []; affiliateTreeNodes = d.affiliateTreeNodes || []; if (loggedInMember && affExpandedSet.size === 0) affExpandedSet.add(loggedInMember.code); renderLeaderboardAndCommunity(); renderAffiliateMindMap(); }
       }).catch(function () {});
   }
 
