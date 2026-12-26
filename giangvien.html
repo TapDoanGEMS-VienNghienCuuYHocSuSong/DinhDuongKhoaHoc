@@ -62,6 +62,12 @@
           <button type="button" id="checkVectorDbBtn" class="bg-indigo-50 text-indigo-800 border border-indigo-300 text-xs font-bold px-5 py-2 rounded-full hover:bg-indigo-100">
             Kiểm tra Vector DB &amp; Kho AI
           </button>
+          <button type="button" id="checkCertTemplateBtn" class="bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold px-5 py-2 rounded-full hover:bg-amber-100">
+            Kiểm tra mẫu Chứng nhận (<span id="statCertsIssued">0</span> đã cấp)
+          </button>
+          <button type="button" id="exportCertsCsvBtn" class="bg-[#00338D] hover:bg-[#0057B8] text-[#FFF3BD] text-xs font-bold px-5 py-2 rounded-full shadow">
+            Tải sổ cấp Chứng nhận (.csv)
+          </button>
           <button type="button" id="exportCrmBackupBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-full shadow">
             Sao lưu &amp; Tải danh sách CRM học viên (.csv)
           </button>
@@ -370,6 +376,7 @@ document.getElementById('gvLoginForm').addEventListener('submit', async function
       document.getElementById('statExam').textContent = (data.exam || []).length;
       document.getElementById('statResources').textContent = (data.resources || []).length;
       document.getElementById('statAiKnowledge').textContent = data.aiKnowledgeCount || 0;
+      var scEl = document.getElementById('statCertsIssued'); if (scEl) scEl.textContent = data.certIssuedCount || 0;
       document.getElementById('statVectorBadge').textContent = data.vectorConfigured ? ('Vector DB: ' + String(data.vectorProvider || '').toUpperCase()) : 'Đang dùng Google Sheet';
       document.getElementById('statBusy').textContent = data.busyCount || 0;
       var bl = data.busyLearners || [];
@@ -515,6 +522,49 @@ document.getElementById('knowledgeDocForm').addEventListener('submit', async fun
     }
   } catch (err) { showGvPopup('Lỗi kết nối', 'Không thể kết nối máy chủ lúc này.'); }
   finally { btn.disabled = false; btn.textContent = 'Nạp tài liệu vào Kho AI (Sheet + Vector DB)'; }
+});
+
+document.getElementById('checkCertTemplateBtn').addEventListener('click', async function() {
+  var btn = this; var origHtml = btn.innerHTML; btn.disabled = true; btn.textContent = 'Đang kiểm tra mẫu Chứng nhận...';
+  try {
+    var res = await fetch(window.GEMS_YEP_API_URL + '?action=checkCertificateTemplate&_t=' + Date.now(), { cache: 'no-store' });
+    var d = await res.json();
+    var scEl = document.getElementById('statCertsIssued');
+    if (scEl && typeof d.issuedCount === 'number') scEl.textContent = d.issuedCount;
+    showGvPopup(
+      d.status === 'connected' ? 'Kết nối mẫu Giấy Chứng Nhận thành công!' : 'Trạng thái mẫu Giấy Chứng Nhận',
+      '<div class="text-left space-y-2 text-xs">' +
+        '<div>' + (d.message || '') + '</div>' +
+        '<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">' +
+          '<div>• Tên file mẫu: <strong>' + (d.slideTitle || 'Đang dùng mẫu dự phòng') + '</strong></div>' +
+          '<div>• Ảnh xem trước mẫu: <strong>' + (d.hasSlidePreview ? 'Đã sẵn sàng' : 'Chưa kết nối') + '</strong></div>' +
+          '<div>• Ảnh nền sạch để điền tên: <strong>' + (d.hasCleanBg ? 'Đã tách tự động' : 'Đang dùng mẫu LIMES dựng sẵn') + '</strong></div>' +
+          '<div>• Số học viên đã cấp chứng nhận: <strong>' + (d.issuedCount || 0) + '</strong> (ngưỡng đạt: ' + (d.passPercent || 70) + '%)</div>' +
+        '</div>' +
+      '</div>'
+    );
+  } catch (e) { showGvPopup('Lỗi kết nối', 'Không thể kiểm tra mẫu Giấy Chứng Nhận lúc này.'); }
+  finally { btn.disabled = false; btn.innerHTML = origHtml; }
+});
+
+document.getElementById('exportCertsCsvBtn').addEventListener('click', async function() {
+  if (!gvAuth) return;
+  var btn = this; btn.disabled = true; btn.textContent = 'Đang xuất sổ chứng nhận...';
+  try {
+    var res = await fetch(window.GEMS_YEP_API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'exportCertificatesCsv', username: gvAuth.username, password: gvAuth.password })
+    });
+    var d = await res.json();
+    if (d.status === 'success' && d.csv) {
+      var blob = new Blob(['\uFEFF' + d.csv], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = d.filename || 'SoCap_ChungNhan_DDKH.csv'; a.click();
+      showGvPopup('Xuất sổ chứng nhận thành công!', 'Đã tải về danh sách <strong>' + d.count + ' học viên</strong> đã được cấp Giấy Chứng Nhận.');
+    } else {
+      showGvPopup('Thông báo', d.message || 'Chưa xuất được sổ chứng nhận lúc này.');
+    }
+  } catch (e) { showGvPopup('Lỗi kết nối', 'Không thể kết nối máy chủ lúc này.'); }
+  finally { btn.disabled = false; btn.textContent = 'Tải sổ cấp Chứng nhận (.csv)'; }
 });
 
 document.getElementById('gvLogoutBtn').addEventListener('click', function() {
