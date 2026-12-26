@@ -113,7 +113,9 @@
             <div class="text-xs font-extrabold uppercase text-[#0057B8] mb-1">MỤC 3</div>
             <h3 class="text-lg font-extrabold text-[#00338D] mb-2">Đề thi Cuối khóa học</h3>
             <p class="text-xs text-slate-600 mb-4">Cập nhật bộ câu hỏi trắc nghiệm cuối khóa để hệ thống chấm điểm tự động.</p>
-            <p class="text-xs font-bold text-emerald-700 mb-4">Hiện có: <span id="statExam">0</span> câu đề thi</p>
+            <p class="text-xs font-bold text-emerald-700 mb-2">Hiện có: <span id="statExam">0</span> câu đề thi</p>
+            <div id="statExamOpenBadge" class="inline-block text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 mb-3">ĐANG TẠM KHÓA THI</div>
+            <p id="statExamWarnHint" class="hidden text-[11px] text-amber-700 font-semibold mb-3">Bộ đề chưa đầy đủ (dưới 5 câu) — chưa nên mở thi chính thức.</p>
           </div>
           <div class="space-y-2.5">
             <button type="button" onclick="downloadTemplate('exam')" class="w-full bg-[#EAF5FF] text-[#0057B8] border border-[#0094E8] text-xs font-bold py-2.5 rounded-xl hover:bg-sky-100">Tải file mẫu (.csv)</button>
@@ -121,6 +123,7 @@
               Chọn tệp cập nhật
               <input type="file" accept=".csv" class="hidden" onchange="handleCsvUpload(event, 'exam')">
             </label>
+            <button type="button" id="toggleExamOpenBtn" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold py-2 rounded-xl transition">Mở thi chính thức</button>
           </div>
         </div>
 
@@ -359,7 +362,7 @@ window.handleCsvUpload = function(ev, type) {
       if (data.status === 'success') {
         if (type === 'lessons') document.getElementById('statLessons').textContent = mapped.length;
         if (type === 'quizzes') document.getElementById('statQuizzes').textContent = mapped.length;
-        if (type === 'exam') document.getElementById('statExam').textContent = mapped.length;
+        if (type === 'exam') { document.getElementById('statExam').textContent = mapped.length; if (data.examStatus) updateExamStatusBadge(data.examStatus); }
         if (type === 'resources') document.getElementById('statResources').textContent = mapped.length;
         if (type === 'knowledge') {
           var kEl = document.getElementById('statAiKnowledge');
@@ -418,6 +421,7 @@ document.getElementById('gvLoginForm').addEventListener('submit', async function
       document.getElementById('statLessons').textContent = (data.lessons || []).length;
       document.getElementById('statQuizzes').textContent = (data.quizzes || []).length;
       document.getElementById('statExam').textContent = (data.exam || []).length;
+      updateExamStatusBadge(data.examStatus || { isOpen: false, questionCount: (data.exam || []).length, minQuestions: 5 });
       document.getElementById('statResources').textContent = (data.resources || []).length;
       document.getElementById('statAiKnowledge').textContent = data.aiKnowledgeCount || 0;
       var scEl = document.getElementById('statCertsIssued'); if (scEl) scEl.textContent = data.certIssuedCount || 0;
@@ -667,6 +671,59 @@ document.getElementById('batchIssueCertsBtn').addEventListener('click', async fu
     }
   } catch (err) { showGvPopup('Lỗi kết nối', 'Không thể kết nối máy chủ.'); }
   finally { btn.disabled = false; btn.textContent = 'Tạo & Gửi Chứng nhận hàng loạt'; }
+});
+
+
+var currentExamStatus = { isOpen: false, mode: 'FALSE', questionCount: 0, minQuestions: 5, notice: '' };
+function updateExamStatusBadge(st) {
+  currentExamStatus = st || currentExamStatus;
+  var badge = document.getElementById('statExamOpenBadge');
+  var warn = document.getElementById('statExamWarnHint');
+  var btn = document.getElementById('toggleExamOpenBtn');
+  var cnt = (typeof currentExamStatus.questionCount === 'number') ? currentExamStatus.questionCount : (parseInt(document.getElementById('statExam').textContent, 10) || 0);
+  var minQ = currentExamStatus.minQuestions || 5;
+  if (badge) {
+    if (currentExamStatus.isOpen) {
+      badge.textContent = 'ĐANG MỞ THI CHÍNH THỨC';
+      badge.className = 'inline-block text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 mb-3';
+    } else {
+      badge.textContent = 'ĐANG TẠM KHÓA THI';
+      badge.className = 'inline-block text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 mb-3';
+    }
+  }
+  if (warn) warn.classList.toggle('hidden', cnt >= minQ);
+  if (btn) btn.textContent = currentExamStatus.isOpen ? 'Tạm khóa bài thi' : 'Mở thi chính thức';
+}
+
+document.getElementById('toggleExamOpenBtn').addEventListener('click', async function() {
+  if (!gvAuth) return;
+  var nextMode = currentExamStatus.isOpen ? 'FALSE' : 'TRUE';
+  var btn = this; btn.disabled = true; btn.textContent = 'Đang cập nhật...';
+  try {
+    var res = await fetch(window.GEMS_YEP_API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'saveExamStatus',
+        username: gvAuth.username,
+        password: gvAuth.password,
+        mode: nextMode,
+        minQuestions: currentExamStatus.minQuestions || 5,
+        notice: currentExamStatus.notice || 'Hiện tại chưa có bộ đề thi chính thức. Cổng thi cuối khóa sẽ được mở ngay sau khi cập nhật đầy đủ bộ đề thi từ Giảng viên PGS.TS Nguyễn Thị Minh Nguyệt.'
+      })
+    });
+    var d = await res.json();
+    if (d.status === 'success') {
+      updateExamStatusBadge(d.examStatus);
+      showGvPopup('Cập nhật trạng thái bài thi thành công!', d.message);
+    } else {
+      showGvPopup('Thông báo', d.message || 'Không thể cập nhật trạng thái bài thi.');
+    }
+  } catch (e) {
+    showGvPopup('Lỗi kết nối', 'Không thể kết nối máy chủ lúc này.');
+  } finally {
+    btn.disabled = false;
+    updateExamStatusBadge(currentExamStatus);
+  }
 });
 
 document.getElementById('gvLogoutBtn').addEventListener('click', function() {

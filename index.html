@@ -291,7 +291,7 @@
             <!-- Cot 3: 2 nut hanh dong can doi dong deu chieu rong -->
             <div class="flex flex-row lg:flex-col items-center justify-center gap-2.5 relative z-10">
               <button type="button" id="hubGoCertBtn" class="btn-ocean-3d w-full sm:w-auto lg:w-full text-white text-xs sm:text-[13px] font-extrabold px-4 py-2.5 rounded-full whitespace-nowrap">Xem mẫu chứng chỉ</button>
-              <button type="button" id="hubGoExamBtn" class="bg-white hover:bg-[#EAF5FF] w-full sm:w-auto lg:w-full text-[#00338D] border-2 border-[#0057B8] text-xs sm:text-[13px] font-extrabold px-4 py-2 rounded-full transition whitespace-nowrap shadow-sm">Làm bài thi ngay</button>
+              <button type="button" id="hubGoExamBtn" class="bg-white hover:bg-[#FFF9E6] w-full sm:w-auto lg:w-full text-[#9A6B16] border-2 border-[#D4AF37] text-xs sm:text-[13px] font-extrabold px-4 py-2 rounded-full transition whitespace-nowrap shadow-sm">Thông báo bài thi</button>
             </div>
           </div>
         </div>
@@ -429,6 +429,25 @@
             </div>
             <button type="button" id="examGoCertBtn" class="bg-[#00338D] hover:bg-[#0057B8] text-[#FFF3BD] text-xs font-bold px-4 py-2 rounded-full shrink-0 transition">Xem mẫu Giấy Chứng Nhận</button>
           </div>
+          <div id="examClosedNoticeCard" class="rounded-3xl border-2 border-[#D4AF37] bg-gradient-to-br from-[#FFFDF5] via-white to-[#F0F8FF] p-6 sm:p-8 text-center shadow-md space-y-4">
+            <div class="inline-block gold-ribbon text-[#002366] text-xs font-extrabold px-4 py-1 rounded-full uppercase tracking-wider shadow-sm">
+              THÔNG BÁO BÀI THI CUỐI KHÓA
+            </div>
+            <h3 class="text-lg sm:text-2xl font-extrabold text-[#00338D]">
+              Chưa có bộ đề thi chính thức – Sẽ mở thi sau khi cập nhật
+            </h3>
+            <p id="examClosedNoticeText" class="text-sm sm:text-base text-slate-700 max-w-2xl mx-auto leading-relaxed">
+              Hiện tại chưa có bộ đề thi chính thức. Cổng thi cuối khóa sẽ được mở ngay sau khi cập nhật đầy đủ bộ đề thi từ Giảng viên <strong>PGS.TS Nguyễn Thị Minh Nguyệt</strong>.
+            </p>
+            <p class="text-xs sm:text-sm text-[#0057B8] font-semibold max-w-xl mx-auto">
+              Trong thời gian chờ mở thi, học viên vui lòng xem lại Video bài giảng, tài liệu và theo dõi thông báo lịch mở thi trong nhóm Zalo lớp học.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button type="button" id="examNoticeGoLessonsBtn" class="btn-ocean-3d text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-full">Xem Video và Tài liệu</button>
+              <a id="examNoticeZaloBtn" href="https://zalo.me/g/desl4ddvaueuohxr3y9q" target="_blank" rel="noopener noreferrer" class="bg-[#0068FF] hover:opacity-90 text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-full shadow transition">Theo dõi nhóm Zalo lớp</a>
+              <button type="button" id="examNoticeGoCertBtn" class="bg-white hover:bg-[#EAF5FF] text-[#00338D] border-2 border-[#0057B8] text-xs sm:text-sm font-bold px-6 py-2.5 rounded-full transition">Xem mẫu Giấy Chứng Nhận</button>
+            </div>
+          </div>
           <div id="examHistoryBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-900 font-semibold"></div>
           <form id="finalExamForm" class="space-y-4"></form>
           <div id="examSubmitWrap" class="hidden flex justify-center pt-2">
@@ -538,7 +557,7 @@
             </div>
 
             <div id="certNotPassedCta" class="flex justify-center pt-1">
-              <button type="button" id="certStartExamBtn" class="btn-ocean-3d text-white text-sm font-extrabold px-9 py-3 rounded-full">Làm Bài thi cuối khóa để nhận Chứng chỉ</button>
+              <button type="button" id="certStartExamBtn" class="btn-ocean-3d text-white text-sm font-extrabold px-9 py-3 rounded-full">Xem thông báo mở kỳ thi</button>
             </div>
             </div>
           </div>
@@ -971,6 +990,31 @@
   window.__GEMS_LIVE_DATA_LOADED = false;
   var ambassadors = [], registeredInviters = [], lessonsData = [], resourcesData = [], activeResourceFilter = 'Tất cả', faqData = [], quizzesData = [], examData = [], communityMembers = [], leaderboardMembers = [], affiliateTreeNodes = [], affExpandedSet = new Set();
   var certConfigData = null, myCertificateData = null, myCongratsLetterData = null;
+  var DEFAULT_EXAM_NOTICE_TEXT = 'Hiện tại chưa có bộ đề thi chính thức. Cổng thi cuối khóa sẽ được mở ngay sau khi cập nhật đầy đủ bộ đề thi từ Giảng viên PGS.TS Nguyễn Thị Minh Nguyệt.';
+  var examStatusData = { isOpen: false, mode: 'FALSE', questionCount: 0, minQuestions: 5, notice: DEFAULT_EXAM_NOTICE_TEXT };
+  function isExamOfficiallyOpen() {
+    if (examStatusData && typeof examStatusData.hasServerFlag === 'boolean' && examStatusData.hasServerFlag) {
+      return !!examStatusData.isOpen;
+    }
+    // Neu backend chua nang cap v6.9.3: chi coi la de thi chinh thuc khi co tu 5 cau hoi tro len (chan de mau 1 cau Q1)
+    return Array.isArray(examData) && examData.length >= 5;
+  }
+  function getExamNoticeText() {
+    return (examStatusData && examStatusData.notice) ? examStatusData.notice : DEFAULT_EXAM_NOTICE_TEXT;
+  }
+  function showExamNotOpenPopup() {
+    showPopup(
+      'Chưa mở bài thi cuối khóa',
+      '<div class="space-y-2.5 text-center">' +
+        '<p class="font-bold text-[#00338D]">' + escHtml(getExamNoticeText()) + '</p>' +
+        '<p class="text-xs text-slate-600 leading-relaxed">Trong thời gian chờ bộ đề thi chính thức, bạn vui lòng xem lại Video bài giảng, tài liệu và theo dõi thông báo mở thi mới nhất trong nhóm Zalo lớp học.</p>' +
+      '</div>',
+      [
+        { label: 'Xem mẫu Giấy Chứng Nhận', onClick: function () { switchHubTab('certificate'); var el = document.getElementById('hubTabCertificate'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+        { label: 'Vào nhóm Zalo lớp học', href: zaloGroupUrl, cls: 'bg-[#0068FF] text-white text-sm font-bold px-6 py-2.5 rounded-full shadow' }
+      ]
+    );
+  }
   var zaloGroupUrl = (window.GEMS_APP_CONFIG && window.GEMS_APP_CONFIG.zaloGroupUrl) || 'https://zalo.me/g/desl4ddvaueuohxr3y9q';
   var registeredPhoneHashes = new Set(), registeredEmailHashes = new Set(), registeredCodeHashes = new Set();
   var phoneDupState = false, emailDupState = false, suGiaDupState = false, loggedInMember = null;
@@ -1312,9 +1356,12 @@
   function applyPublicData(data, isLive) {
     if (!isLive && window.__GEMS_LIVE_DATA_LOADED) return;
     if (isLive) window.__GEMS_LIVE_DATA_LOADED = true;
-    if (data.zaloGroupUrl) { zaloGroupUrl = data.zaloGroupUrl; document.getElementById('hubZaloBtn').href = zaloGroupUrl; }
+    if (data.zaloGroupUrl) { zaloGroupUrl = data.zaloGroupUrl; document.getElementById('hubZaloBtn').href = zaloGroupUrl; var enZ = document.getElementById('examNoticeZaloBtn'); if (enZ) enZ.href = zaloGroupUrl; }
 
     if (Array.isArray(data.lessons) && data.lessons.length) { lessonsData = data.lessons; renderPublicLessons(); }
+    if (data.examStatus && typeof data.examStatus.isOpen === 'boolean') {
+      examStatusData = Object.assign({ hasServerFlag: true }, data.examStatus);
+    }
     if (Array.isArray(data.faq)) faqData = data.faq;
     if (Array.isArray(data.ambassadors)) ambassadors = data.ambassadors;
     if (Array.isArray(data.registeredInviters)) registeredInviters = data.registeredInviters;
@@ -1622,7 +1669,12 @@
         body: JSON.stringify({ action: 'verifyAmbassador', maDaiSu: code, fullName: name, phone: phone })
       });
       var d = await res.json();
-      if (d.status === 'success') {
+      if (d.status === 'exam_closed') {
+        if (d.examStatus) examStatusData = Object.assign({ hasServerFlag: true }, d.examStatus);
+        renderFinalExam([]);
+        renderCertificateAndLetterUI();
+        showExamNotOpenPopup();
+      } else if (d.status === 'success') {
         isRootAmbVerified = true;
         ambVerifyModal.classList.add('hidden');
         document.getElementById('fullName').value = d.fullName || name;
@@ -2392,15 +2444,30 @@
 
   function renderFinalExam(myResults) {
     var hist = document.getElementById('examHistoryBox');
+    var closedCard = document.getElementById('examClosedNoticeCard');
+    var closedTxt = document.getElementById('examClosedNoticeText');
+    var form = document.getElementById('finalExamForm');
+    var submitWrap = document.getElementById('examSubmitWrap');
+    var examOpen = isExamOfficiallyOpen();
+
+    if (closedTxt) closedTxt.textContent = getExamNoticeText();
+    if (closedCard) closedCard.classList.toggle('hidden', examOpen);
+
     if (myResults && myResults.length) {
       var last = myResults[myResults.length - 1];
-      hist.innerHTML = 'Lần thi gần nhất: <strong>' + last.score + '/' + last.total + ' (' + last.percent + ') – ' + last.passed + '</strong>';
+      if (!examOpen && Number(last.total) < ((examStatusData && examStatusData.minQuestions) || 5)) {
+        hist.innerHTML = 'Lưu ý: Bản ghi thử nghiệm trước đây (<strong>' + last.score + '/' + last.total + ' câu mẫu</strong>) chưa được tính là kết quả thi chính thức. Kết quả chính thức sẽ được ghi nhận khi bộ đề đầy đủ mở thi.';
+        hist.className = 'bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs sm:text-sm text-amber-900 font-semibold';
+      } else {
+        hist.innerHTML = 'Lần thi gần nhất: <strong>' + last.score + '/' + last.total + ' (' + last.percent + ') – ' + last.passed + '</strong>';
+        hist.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-900 font-semibold';
+      }
       hist.classList.remove('hidden');
     } else { hist.classList.add('hidden'); }
-    var form = document.getElementById('finalExamForm');
-    if (!examData.length) {
-      form.innerHTML = '<p class="text-sm text-slate-500">Đề thi cuối khóa sẽ mở khi Giảng viên cập nhật.</p>';
-      document.getElementById('examSubmitWrap').classList.add('hidden');
+
+    if (!examOpen || !examData.length) {
+      form.innerHTML = '';
+      if (submitWrap) submitWrap.classList.add('hidden');
       return;
     }
     form.innerHTML = examData.map(function (q, idx) {
@@ -2414,7 +2481,7 @@
           }).join('') +
         '</div></div>';
     }).join('');
-    document.getElementById('examSubmitWrap').classList.remove('hidden');
+    if (submitWrap) submitWrap.classList.remove('hidden');
   }
 
   // ==================== CHUNG CHI & THU CHUC MUNG VIEN LIMES (v6.8) ====================
@@ -2752,9 +2819,26 @@
     } else {
       if (statusBadge) statusBadge.textContent = 'CHỨNG NHẬN CHÍNH THỨC • VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG';
       if (bannerTitle) bannerTitle.textContent = 'Hoàn thành khóa học – Thi cuối khóa nhận Chứng nhận & Thư chúc mừng';
-      if (bannerDesc) bannerDesc.innerHTML = 'Mỗi học viên hoàn thành Bài thi cuối khóa đạt từ <strong>' + passPct + '% trở lên</strong> sẽ được Viện Nghiên Cứu Y Học Sự Sống gửi <strong>Thư chúc mừng</strong> và cấp <strong>Giấy Chứng Nhận chính thức</strong> mang tên mình.';
+      var examOpenNow = isExamOfficiallyOpen();
+      var certStartBtn = document.getElementById('certStartExamBtn');
+      if (examOpenNow) {
+        if (bannerDesc) bannerDesc.innerHTML = 'Mỗi học viên hoàn thành Bài thi cuối khóa đạt từ <strong class="text-[#0047AB]">' + passPct + '% trở lên</strong> sẽ được Viện Nghiên Cứu Y Học Sự Sống gửi <strong>Thư chúc mừng</strong> và cấp <strong>Giấy Chứng Nhận chính thức</strong> mang tên mình.';
+        if (goExamBtn) {
+          goExamBtn.textContent = 'Làm bài thi ngay';
+          goExamBtn.className = 'bg-white hover:bg-[#EAF5FF] w-full sm:w-auto lg:w-full text-[#00338D] border-2 border-[#0057B8] text-xs sm:text-[13px] font-extrabold px-4 py-2 rounded-full transition whitespace-nowrap shadow-sm';
+          goExamBtn.classList.remove('hidden');
+        }
+        if (certStartBtn) certStartBtn.textContent = 'Làm Bài thi cuối khóa để nhận Chứng chỉ';
+      } else {
+        if (bannerDesc) bannerDesc.innerHTML = '<strong class="text-[#9A6B16]">Thông báo:</strong> Hiện chưa có bộ đề thi chính thức — cổng thi sẽ mở sau khi cập nhật đầy đủ bộ đề từ Giảng viên. Học viên đạt từ <strong class="text-[#0047AB]">' + passPct + '% trở lên</strong> sẽ nhận <strong>Giấy Chứng Nhận</strong> và <strong>Thư chúc mừng</strong>.';
+        if (goExamBtn) {
+          goExamBtn.textContent = 'Thông báo bài thi';
+          goExamBtn.className = 'bg-white hover:bg-[#FFF9E6] w-full sm:w-auto lg:w-full text-[#9A6B16] border-2 border-[#D4AF37] text-xs sm:text-[13px] font-extrabold px-4 py-2 rounded-full transition whitespace-nowrap shadow-sm';
+          goExamBtn.classList.remove('hidden');
+        }
+        if (certStartBtn) certStartBtn.textContent = 'Xem thông báo mở kỳ thi';
+      }
       if (goCertBtn) goCertBtn.textContent = 'Xem mẫu chứng chỉ';
-      if (goExamBtn) goExamBtn.classList.remove('hidden');
       if (letterWrap) letterWrap.classList.add('hidden');
       if (issuedWrap) issuedWrap.classList.add('hidden');
       if (notPassedCta) notPassedCta.classList.remove('hidden');
@@ -2771,9 +2855,18 @@
   }
   bindCertNavBtn('hubGoCertBtn', 'certificate');
   bindCertNavBtn('hubCertThumbWrap', 'certificate');
-  bindCertNavBtn('hubGoExamBtn', 'exam');
   bindCertNavBtn('examGoCertBtn', 'certificate');
-  bindCertNavBtn('certStartExamBtn', 'exam');
+  bindCertNavBtn('examNoticeGoCertBtn', 'certificate');
+  bindCertNavBtn('examNoticeGoLessonsBtn', 'lessons');
+  ['hubGoExamBtn', 'certStartExamBtn'].forEach(function (btnId) {
+    var el = document.getElementById(btnId);
+    if (el) el.addEventListener('click', function () {
+      switchHubTab('exam');
+      var ep = document.getElementById('hubTabExam');
+      if (ep) ep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!isExamOfficiallyOpen()) showExamNotOpenPopup();
+    });
+  });
 
   document.getElementById('downloadCertPngBtn').addEventListener('click', function () {
     var canvas = document.getElementById('myCertCanvas');
@@ -2885,6 +2978,11 @@
         resourcesData = Array.isArray(d.resources) ? d.resources : [];
         quizzesData = d.quizzes || [];
         examData = d.exam || [];
+        if (d.examStatus && typeof d.examStatus.isOpen === 'boolean') {
+          examStatusData = Object.assign({ hasServerFlag: true }, d.examStatus);
+        } else {
+          examStatusData = Object.assign({ hasServerFlag: false }, examStatusData, { questionCount: examData.length });
+        }
         certConfigData = d.certificateConfig || certConfigData;
         myCertificateData = d.myCertificate || null;
         myCongratsLetterData = d.congratsLetter || null;
@@ -2921,6 +3019,7 @@
       document.getElementById('portalInvitedCount').textContent = String(loggedInMember.invitedCount || 0);
       document.getElementById('generatedLinkText').textContent = buildMemberInviteUrl();
       renderHubLessons();
+      renderFinalExam([]);
       renderCertificateAndLetterUI();
       loadStudentPortalData();
       loadCommunityData();
@@ -3145,6 +3244,9 @@
   function localBotFallback(qRaw) {
     var qLower = String(qRaw || '').toLowerCase().replace(/\s+/g, ' ').trim();
     var qNoTone = removeVietnameseTones(qRaw);
+    if (!isExamOfficiallyOpen() && /(de thi|bai thi|khi nao thi|mo thi|thi cuoi khoa|lam bai thi|thi thu)/.test(qNoTone)) {
+      return getExamNoticeText() + '\nTrong thời gian chờ mở thi, bạn vui lòng xem lại Video bài giảng, tài liệu và theo dõi thông báo mới nhất trong nhóm Zalo lớp học: ' + zaloGroupUrl;
+    }
     var bestScore = 0, bestAns = '';
 
     for (var i = 0; i < faqData.length; i++) {
