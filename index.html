@@ -169,7 +169,38 @@
       box-shadow: 0 8px 20px rgba(0, 87, 184, 0.16);
     }
     .cert-parchment {
-      background: linear-gradient(180deg, #FFFDF7 0%, #FFF8E6 100%);
+      background: linear-gradient(180deg, #FFFDF8 0%, #FFF8E7 100%);
+    }
+    .cert-banner-luxury-frame {
+      position: relative;
+      padding: 3.5px;
+      border-radius: 1.5rem;
+      background: linear-gradient(125deg, #9A6B16 0%, #FFF5C2 22%, #D4AF37 44%, #FFFBE0 66%, #C8962E 84%, #8F6417 100%);
+      background-size: 300% 300%;
+      animation: goldBorderSheen 4.5s ease infinite, goldenAuraPulse 3.2s ease-in-out infinite;
+    }
+    .cert-banner-luxury-inner {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFFDF5 55%, #F0F8FF 100%);
+      border-radius: 1.32rem;
+    }
+    .cert-banner-luxury-inner::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 32%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 243, 189, 0.42), transparent);
+      animation: refBannerShimmer 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .title-ocean-3d {
+      color: #0047AB;
+      text-shadow:
+        0 1px 0 #0082DA,
+        0 2px 0 #003580,
+        0 3px 0 #002255,
+        0 6px 14px rgba(0, 71, 171, 0.26);
+      letter-spacing: -0.01em;
     }
   </style>
 </head>
@@ -238,27 +269,34 @@
           </div>
         </div>
 
-        <!-- Always-Visible Institute Certificate Showcase Banner (Moi hoc vien dang nhap deu thay ngay) -->
-        <div id="hubCertQuickBanner" class="mb-5 rounded-2xl border-2 border-[#D4AF37] cert-parchment p-3.5 sm:p-4 shadow-sm flex flex-col md:flex-row items-center gap-4">
-          <div id="hubCertThumbWrap" class="w-full md:w-44 shrink-0 rounded-xl overflow-hidden border-2 border-[#D4AF37]/80 bg-white shadow cursor-pointer group relative" title="Nhấn để xem phóng to mẫu Giấy Chứng Nhận của Viện">
-            <img id="hubCertThumbImg" src="" alt="Mẫu Giấy Chứng Nhận Viện Nghiên Cứu Y Học Sự Sống" class="hidden w-full aspect-[1.414/1] object-cover group-hover:scale-[1.02] transition">
-            <canvas id="hubCertThumbCanvas" width="480" height="339" class="w-full h-auto block"></canvas>
-            <div class="absolute bottom-1 right-1 bg-[#00338D]/85 text-[#FFF3BD] text-[9px] font-extrabold px-2 py-0.5 rounded-full">MẪU VIỆN LIMES</div>
-          </div>
-          <div class="flex-1 text-center md:text-left space-y-1.5">
-            <div id="hubCertStatusBadge" class="inline-block gold-ribbon text-[#002366] text-[10px] sm:text-[11px] font-extrabold px-3 py-0.5 rounded-full uppercase tracking-wide">
-              GIẤY CHỨNG NHẬN CHÍNH THỨC CỦA VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG
+        <!-- Always-Visible Luxury Golden-Glow Institute Certificate Showcase Banner -->
+        <div id="hubCertQuickBanner" class="mb-6 cert-banner-luxury-frame">
+          <div class="cert-banner-luxury-inner p-4 sm:p-5 lg:px-6 lg:py-5 grid grid-cols-1 lg:grid-cols-[224px_1fr_196px] items-center gap-4 sm:gap-5">
+            <!-- Cot 1: Hinh anh mau Giay Chung Nhan 16:9 -->
+            <div id="hubCertThumbWrap" class="w-full max-w-[260px] mx-auto lg:max-w-none rounded-xl overflow-hidden border-2 border-[#D4AF37] bg-white shadow-md cursor-pointer group relative z-10" title="Nhấn để xem phóng to mẫu Giấy Chứng Nhận của Viện">
+              <img id="hubCertThumbImg" src="./assets/mau_chung_nhan_ddkh_mau.jpg" alt="Mẫu Giấy Chứng Nhận Dinh Dưỡng Khoa Học - Viện Nghiên Cứu Y Học Sự Sống" class="w-full aspect-[16/9] object-cover group-hover:scale-[1.03] transition duration-300">
+              <canvas id="hubCertThumbCanvas" width="640" height="360" class="hidden w-full h-auto block"></canvas>
+              <div class="absolute bottom-1.5 right-1.5 bg-[#00338D]/90 text-[#FFF3BD] text-[9px] font-extrabold px-2.5 py-0.5 rounded-full shadow tracking-wide">MẪU VIỆN LIMES</div>
             </div>
-            <h3 id="hubCertBannerTitle" class="text-sm sm:text-base font-extrabold text-[#00338D]">
-              Hoàn thành khóa học &amp; làm Bài thi cuối khóa để nhận Chứng chỉ và Thư chúc mừng
-            </h3>
-            <p id="hubCertBannerDesc" class="text-xs text-slate-700 leading-relaxed">
-              Mỗi học viên hoàn thành Bài thi cuối khóa đạt từ <strong>70% trở lên</strong> sẽ được Viện Nghiên Cứu Y Học Sự Sống gửi <strong>Thư chúc mừng</strong> và cấp <strong>Giấy Chứng Nhận chính thức</strong> mang tên mình.
-            </p>
-          </div>
-          <div class="flex flex-wrap justify-center gap-2 shrink-0">
-            <button type="button" id="hubGoCertBtn" class="btn-ocean-3d text-white text-xs font-bold px-4 py-2 rounded-full">Xem mẫu chứng chỉ</button>
-            <button type="button" id="hubGoExamBtn" class="bg-white hover:bg-sky-50 text-[#00338D] border-2 border-[#0057B8] text-xs font-bold px-4 py-2 rounded-full transition">Làm bài thi ngay</button>
+
+            <!-- Cot 2: Nhan vang gon 1 dong + Tieu de 3D xanh nuoc bien khong rot chu + Mo ta can doi -->
+            <div class="text-center lg:text-left space-y-2 min-w-0 relative z-10">
+              <div id="hubCertStatusBadge" class="inline-flex items-center gold-ribbon text-[#002366] text-[10px] sm:text-[11px] font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider shadow-sm max-w-full">
+                CHỨNG NHẬN CHÍNH THỨC • VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG
+              </div>
+              <h3 id="hubCertBannerTitle" class="title-ocean-3d text-base sm:text-lg lg:text-[19px] font-extrabold leading-snug">
+                Hoàn thành khóa học – Thi cuối khóa nhận Chứng nhận &amp; Thư chúc mừng
+              </h3>
+              <p id="hubCertBannerDesc" class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                Học viên hoàn thành Bài thi cuối khóa đạt từ <strong class="text-[#0047AB]">80% trở lên</strong> sẽ được Viện Nghiên Cứu Y Học Sự Sống tự động cấp <strong class="text-[#00338D]">Giấy Chứng Nhận chính thức</strong> mang tên mình và gửi <strong class="text-[#00338D]">Thư chúc mừng</strong>.
+              </p>
+            </div>
+
+            <!-- Cot 3: 2 nut hanh dong can doi dong deu chieu rong -->
+            <div class="flex flex-row lg:flex-col items-center justify-center gap-2.5 relative z-10">
+              <button type="button" id="hubGoCertBtn" class="btn-ocean-3d w-full sm:w-auto lg:w-full text-white text-xs sm:text-[13px] font-extrabold px-4 py-2.5 rounded-full whitespace-nowrap">Xem mẫu chứng chỉ</button>
+              <button type="button" id="hubGoExamBtn" class="bg-white hover:bg-[#EAF5FF] w-full sm:w-auto lg:w-full text-[#00338D] border-2 border-[#0057B8] text-xs sm:text-[13px] font-extrabold px-4 py-2 rounded-full transition whitespace-nowrap shadow-sm">Làm bài thi ngay</button>
+            </div>
           </div>
         </div>
 
@@ -391,7 +429,7 @@
           <div class="rounded-2xl border border-[#D4AF37]/70 cert-parchment p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="text-xs font-extrabold uppercase text-[#9A6B16]">BÀI THI TỔNG KẾT &amp; CẤP CHỨNG CHỈ VIỆN LIMES</div>
-              <p class="text-xs sm:text-sm text-[#00338D] font-semibold mt-0.5">Hoàn thành bài thi đạt từ <span id="examPassPctText">70%</span> trở lên để mở khóa <strong>Thư chúc mừng</strong> và <strong>Giấy Chứng Nhận chính thức</strong>.</p>
+              <p class="text-xs sm:text-sm text-[#00338D] font-semibold mt-0.5">Hoàn thành bài thi đạt từ <span id="examPassPctText">80%</span> trở lên để mở khóa <strong>Thư chúc mừng</strong> và <strong>Giấy Chứng Nhận chính thức</strong>.</p>
             </div>
             <button type="button" id="examGoCertBtn" class="bg-[#00338D] hover:bg-[#0057B8] text-[#FFF3BD] text-xs font-bold px-4 py-2 rounded-full shrink-0 transition">Xem mẫu Giấy Chứng Nhận</button>
           </div>
@@ -456,11 +494,11 @@
               <div class="inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold px-4 py-1 rounded-full uppercase mb-2">
                 CHỨNG CHỈ CHÍNH THỨC CỦA BẠN ĐÃ SẴN SÀNG
               </div>
-              <h3 class="text-xl sm:text-2xl font-extrabold text-[#00338D]">GIẤY CHỨNG NHẬN HOÀN THÀNH KHÓA HỌC</h3>
+              <h3 class="title-ocean-3d text-xl sm:text-2xl font-extrabold">GIẤY CHỨNG NHẬN HOÀN THÀNH KHÓA HỌC</h3>
               <p class="text-xs sm:text-sm text-slate-600 mt-1">Viện Nghiên Cứu Y Học Sự Sống trân trọng trao tặng Giấy Chứng Nhận mang tên bạn.</p>
             </div>
             <div class="max-w-4xl mx-auto rounded-2xl overflow-hidden border-4 border-[#D4AF37] shadow-xl bg-[#FFFDF7]">
-              <canvas id="myCertCanvas" width="1600" height="1131" class="w-full h-auto block"></canvas>
+              <canvas id="myCertCanvas" width="1920" height="1080" class="w-full h-auto block"></canvas>
             </div>
             <div class="flex flex-wrap justify-center gap-3">
               <button type="button" id="downloadCertPngBtn" class="btn-ocean-3d text-white text-sm font-extrabold px-8 py-3 rounded-full">Tải ảnh Chứng chỉ (.PNG)</button>
@@ -469,20 +507,20 @@
           </div>
 
           <!-- Section C: Official Institute Certificate Sample (Always Visible to Every Logged-in Student) -->
-          <div id="certTemplateShowcase" class="bg-[#F7FBFF] border-2 border-sky-200 rounded-3xl p-5 sm:p-7 space-y-5">
+          <div id="certTemplateShowcase" class="cert-banner-luxury-frame"><div class="cert-banner-luxury-inner p-5 sm:p-7 space-y-5">
             <div class="text-center">
               <div class="inline-block ocean-panel text-[#F5DC89] text-xs font-extrabold px-4 py-1 rounded-full uppercase tracking-wide mb-2">
                 MẪU GIẤY CHỨNG NHẬN CHÍNH THỨC CỦA VIỆN
               </div>
-              <h3 class="text-xl sm:text-2xl font-extrabold text-[#00338D]">HÌNH ẢNH MẪU GIẤY CHỨNG NHẬN VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG</h3>
+              <h3 class="title-ocean-3d text-xl sm:text-2xl font-extrabold">MẪU GIẤY CHỨNG NHẬN CHƯƠNG TRÌNH DINH DƯỠNG KHOA HỌC</h3>
               <p id="certTemplateSubtitle" class="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto mt-1">
                 Sau khi hoàn thành khóa học và đạt Bài thi cuối khóa, tên của bạn, số vào sổ và ngày cấp sẽ được in trang trọng lên Giấy Chứng Nhận chính thức của Viện.
               </p>
             </div>
 
             <div class="max-w-3xl mx-auto rounded-2xl overflow-hidden border-4 border-[#D4AF37] shadow-xl bg-white relative">
-              <img id="certTemplateFullImg" src="" alt="Mẫu Giấy Chứng Nhận Viện Nghiên Cứu Y Học Sự Sống" class="hidden w-full h-auto block">
-              <canvas id="certTemplateFullCanvas" width="1600" height="1131" class="w-full h-auto block"></canvas>
+              <img id="certTemplateFullImg" src="./assets/mau_chung_nhan_ddkh_mau.jpg" alt="Mẫu Giấy Chứng Nhận Dinh Dưỡng Khoa Học - Viện Nghiên Cứu Y Học Sự Sống" class="w-full aspect-[16/9] object-cover block">
+              <canvas id="certTemplateFullCanvas" width="1920" height="1080" class="hidden w-full h-auto block"></canvas>
               <div id="certSampleWatermark" class="absolute top-3 right-3 bg-[#00338D]/90 text-[#FFF3BD] text-[11px] font-extrabold px-3.5 py-1 rounded-full shadow">
                 MẪU THAM KHẢO CỦA VIỆN
               </div>
@@ -495,7 +533,7 @@
               </div>
               <div class="bg-white border border-sky-200 rounded-2xl p-3.5">
                 <div class="text-xs font-extrabold text-[#0057B8] uppercase">Bước 2</div>
-                <div class="text-xs font-bold text-[#00338D] mt-1">Hoàn thành Bài thi cuối khóa (đạt từ <span id="certPassStepPct">70%</span>)</div>
+                <div class="text-xs font-bold text-[#00338D] mt-1">Hoàn thành Bài thi cuối khóa (đạt từ <span id="certPassStepPct">80%</span>)</div>
               </div>
               <div class="bg-white border border-sky-200 rounded-2xl p-3.5">
                 <div class="text-xs font-extrabold text-[#0057B8] uppercase">Bước 3</div>
@@ -505,6 +543,7 @@
 
             <div id="certNotPassedCta" class="flex justify-center pt-1">
               <button type="button" id="certStartExamBtn" class="btn-ocean-3d text-white text-sm font-extrabold px-9 py-3 rounded-full">Làm Bài thi cuối khóa để nhận Chứng chỉ</button>
+            </div>
             </div>
           </div>
         </div>
@@ -2540,9 +2579,13 @@
     if (!canvas || !cert) return;
     var cfg = certConfigData || {};
     var fields = cfg.fields || {};
-    var bgUrl = cfg.bgImageUrl ? (cfg.bgImageUrl + '?v=' + Date.now()) : '';
-
-    var bgImg = cfg.hasCleanBg ? await loadImageSafe(bgUrl, true) : null;
+    var hasRemoteBg = !!(cfg.hasCleanBg && cfg.bgImageUrl);
+    var bgImg = hasRemoteBg ? await loadImageSafe(cfg.bgImageUrl + '?v=' + Date.now(), true) : null;
+    var usedLocalTemplate = false;
+    if (!bgImg) {
+      bgImg = await loadImageSafe('./assets/mau_chung_nhan_ddkh_nen.jpg', false);
+      usedLocalTemplate = !!bgImg;
+    }
     if (!bgImg) {
       await drawFallbackCertificateCanvas(canvas, {
         fullName: cert.fullName,
@@ -2555,21 +2598,21 @@
         percent: cert.percent,
         rank: cert.rank,
         courseName: cfg.courseName || 'DINH DƯỠNG KHOA HỌC',
-        signerTitle: cfg.signerTitle || 'VIỆN TRƯỞNG VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG',
-        signerName: cfg.signerName || 'THS.BS THÁI NHÂN SÂM'
+        signerTitle: cfg.signerTitle || 'VIỆN TRƯỞNG / INSTITUTE DIRECTOR',
+        signerName: cfg.signerName || 'Th.S - BS THÁI NHÂN SÂM'
       }, false);
       return;
     }
 
-    var w = 1600;
-    var ratio = Number(cfg.aspectRatio) || (bgImg.naturalWidth / Math.max(1, bgImg.naturalHeight)) || 1.4143;
+    var w = 1920;
+    var ratio = usedLocalTemplate ? 1.7778 : (Number(cfg.aspectRatio) || (bgImg.naturalWidth / Math.max(1, bgImg.naturalHeight)) || 1.7778);
     var h = Math.round(w / ratio);
     canvas.width = w;
     canvas.height = h;
     var ctx = canvas.getContext('2d');
     ctx.drawImage(bgImg, 0, 0, w, h);
 
-    // Ve 4 truong du lieu dung toa do tu mau Google Slides cua Vien
+    // Ve 4 truong du lieu dung toa do chuan 16:9 cua mau Giay Chung Nhan Dinh Duong Khoa Hoc
     var fieldValues = {
       HoTen: String(cert.fullName || '').toUpperCase(),
       NgayVaoSo: 'Vào sổ ngày: ' + (cert.ngayVaoSo || ''),
@@ -2577,11 +2620,12 @@
       NgayTpHCM: cert.ngayTpHCM || ''
     };
     var defaultBoxes = {
-      HoTen: { xPct: 0.14, yPct: 0.45, wPct: 0.72, hPct: 0.09, align: 'center', fontSizeRatio: 0.048, color: '#00338D', bold: true, italic: false },
-      NgayVaoSo: { xPct: 0.08, yPct: 0.79, wPct: 0.34, hPct: 0.04, align: 'left', fontSizeRatio: 0.020, color: '#1E293B', bold: false, italic: false },
-      So: { xPct: 0.08, yPct: 0.835, wPct: 0.34, hPct: 0.04, align: 'left', fontSizeRatio: 0.020, color: '#1E293B', bold: false, italic: false },
-      NgayTpHCM: { xPct: 0.56, yPct: 0.73, wPct: 0.36, hPct: 0.04, align: 'center', fontSizeRatio: 0.020, color: '#1E293B', bold: false, italic: true }
+      HoTen: { xPct: 0.385, yPct: 0.395, wPct: 0.511, hPct: 0.088, align: 'center', fontSizeRatio: 0.056, color: '#F09812', bold: true, italic: false },
+      NgayVaoSo: { xPct: 0.323, yPct: 0.784, wPct: 0.250, hPct: 0.042, align: 'center', fontSizeRatio: 0.023, color: '#18181C', bold: true, italic: false },
+      So: { xPct: 0.323, yPct: 0.825, wPct: 0.250, hPct: 0.042, align: 'center', fontSizeRatio: 0.023, color: '#18181C', bold: true, italic: false },
+      NgayTpHCM: { xPct: 0.529, yPct: 0.680, wPct: 0.343, hPct: 0.050, align: 'center', fontSizeRatio: 0.026, color: '#365CA6', bold: false, italic: false }
     };
+    if (usedLocalTemplate) fields = {};
 
     ['HoTen', 'NgayVaoSo', 'So', 'NgayTpHCM'].forEach(function (key) {
       var box = fields[key] || defaultBoxes[key];
@@ -2618,12 +2662,12 @@
   }
 
   function renderCertificateAndLetterUI() {
-    var cfg = certConfigData || { passPercent: 70, courseName: 'DINH DƯỠNG KHOA HỌC' };
-    var passPct = cfg.passPercent || 70;
+    var cfg = certConfigData || { passPercent: 80, courseName: 'DINH DƯỠNG KHOA HỌC' };
+    var passPct = cfg.passPercent || 80;
     var p1 = document.getElementById('examPassPctText'); if (p1) p1.textContent = passPct + '%';
     var p2 = document.getElementById('certPassStepPct'); if (p2) p2.textContent = passPct + '%';
 
-    // 1. Tai hinh anh Mau Giay Chung Nhan cua Vien vao ca Banner dau trang va Tab Chung chi
+    // 1. Hien thi ngay Mau Giay Chung Nhan 16:9 cuc bo trong assets/ (nhanh, khong vo anh tren Zalo/Mobile)
     var thumbImg = document.getElementById('hubCertThumbImg');
     var thumbCanvas = document.getElementById('hubCertThumbCanvas');
     var fullImg = document.getElementById('certTemplateFullImg');
@@ -2631,36 +2675,36 @@
 
     var sampleInfo = {
       fullName: (loggedInMember && loggedInMember.fullName) ? loggedInMember.fullName : 'NGUYỄN VĂN AN',
-      certNo: '0001/DDKH-LIMES',
+      certNo: '0001/DDKH-YHSS',
       ngayVaoSo: '21/01/2027',
-      ngayTpHCM: 'TP. Hồ Chí Minh, ngày 21 tháng 01 năm 2027',
+      ngayTpHCM: 'TpHCM ngày 21 tháng 01 năm 2027',
       courseName: cfg.courseName || 'DINH DƯỠNG KHOA HỌC',
-      signerTitle: cfg.signerTitle || 'VIỆN TRƯỞNG VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG',
-      signerName: cfg.signerName || 'THS.BS THÁI NHÂN SÂM'
+      signerTitle: cfg.signerTitle || 'VIỆN TRƯỞNG / INSTITUTE DIRECTOR',
+      signerName: cfg.signerName || 'Th.S - BS THÁI NHÂN SÂM'
     };
 
-    // Ve san ban mau du phong len canvas ngay lap tuc (khong bao gio trong/vo anh)
-    drawFallbackCertificateCanvas(thumbCanvas, sampleInfo, true);
-    drawFallbackCertificateCanvas(fullCanvas, sampleInfo, true);
-
-    var remotePreview = cfg.slidePreviewUrl || ((window.GEMS_YEP_API_URL || '').replace(/\/+$/, '') + '/certificate-template.png');
-    if (remotePreview && remotePreview.indexOf('YOUR_DEPLOYED_WEBAPP_ID') < 0) {
-      var probeUrl = remotePreview + '?v=' + Math.floor(Date.now() / 60000);
-      loadImageSafe(probeUrl, false).then(function (img) {
-        if (img) {
-          if (thumbImg && thumbCanvas) { thumbImg.src = probeUrl; thumbImg.classList.remove('hidden'); thumbCanvas.classList.add('hidden'); }
-          if (fullImg && fullCanvas) { fullImg.src = probeUrl; fullImg.classList.remove('hidden'); fullCanvas.classList.add('hidden'); }
-        } else {
-          // Thu anh cuc bo ./assets/mau_chung_nhan_vien.png neu co
-          loadImageSafe('./assets/mau_chung_nhan_vien.png', false).then(function (localImg) {
-            if (localImg) {
-              if (thumbImg && thumbCanvas) { thumbImg.src = './assets/mau_chung_nhan_vien.png'; thumbImg.classList.remove('hidden'); thumbCanvas.classList.add('hidden'); }
-              if (fullImg && fullCanvas) { fullImg.src = './assets/mau_chung_nhan_vien.png'; fullImg.classList.remove('hidden'); fullCanvas.classList.add('hidden'); }
-            }
-          });
-        }
-      });
-    }
+    // Chi ve canvas du phong neu anh ./assets/mau_chung_nhan_ddkh_mau.jpg chua duoc tai len repo
+    loadImageSafe('./assets/mau_chung_nhan_ddkh_mau.jpg', false).then(function (localImg) {
+      if (localImg) {
+        if (thumbImg && thumbCanvas) { thumbImg.src = './assets/mau_chung_nhan_ddkh_mau.jpg'; thumbImg.classList.remove('hidden'); thumbCanvas.classList.add('hidden'); }
+        if (fullImg && fullCanvas) { fullImg.src = './assets/mau_chung_nhan_ddkh_mau.jpg'; fullImg.classList.remove('hidden'); fullCanvas.classList.add('hidden'); }
+      } else {
+        drawFallbackCertificateCanvas(thumbCanvas, sampleInfo, true);
+        drawFallbackCertificateCanvas(fullCanvas, sampleInfo, true);
+        if (thumbImg && thumbCanvas) { thumbImg.classList.add('hidden'); thumbCanvas.classList.remove('hidden'); }
+        if (fullImg && fullCanvas) { fullImg.classList.add('hidden'); fullCanvas.classList.remove('hidden'); }
+      }
+      // Neu Ban To Chuc da gan link Google Slides mau chinh thuc trong CauHinh_HeThong -> tu dong cap nhat anh xem truoc
+      if (cfg.slidePreviewUrl && cfg.slidePreviewUrl.indexOf('YOUR_DEPLOYED_WEBAPP_ID') < 0) {
+        var probeUrl = cfg.slidePreviewUrl + '?v=' + Math.floor(Date.now() / 60000);
+        loadImageSafe(probeUrl, false).then(function (rImg) {
+          if (rImg) {
+            if (thumbImg && thumbCanvas) { thumbImg.src = probeUrl; thumbImg.classList.remove('hidden'); thumbCanvas.classList.add('hidden'); }
+            if (fullImg && fullCanvas) { fullImg.src = probeUrl; fullImg.classList.remove('hidden'); fullCanvas.classList.add('hidden'); }
+          }
+        });
+      }
+    });
 
     // 2. Cap nhat trang thai da dat / chua dat
     var statusBadge = document.getElementById('hubCertStatusBadge');
@@ -2710,8 +2754,8 @@
 
       renderPersonalizedCertificateCanvas(document.getElementById('myCertCanvas'), myCertificateData);
     } else {
-      if (statusBadge) statusBadge.textContent = 'GIẤY CHỨNG NHẬN CHÍNH THỨC CỦA VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG';
-      if (bannerTitle) bannerTitle.textContent = 'Hoàn thành khóa học & làm Bài thi cuối khóa để nhận Chứng chỉ và Thư chúc mừng';
+      if (statusBadge) statusBadge.textContent = 'CHỨNG NHẬN CHÍNH THỨC • VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG';
+      if (bannerTitle) bannerTitle.textContent = 'Hoàn thành khóa học – Thi cuối khóa nhận Chứng nhận & Thư chúc mừng';
       if (bannerDesc) bannerDesc.innerHTML = 'Mỗi học viên hoàn thành Bài thi cuối khóa đạt từ <strong>' + passPct + '% trở lên</strong> sẽ được Viện Nghiên Cứu Y Học Sự Sống gửi <strong>Thư chúc mừng</strong> và cấp <strong>Giấy Chứng Nhận chính thức</strong> mang tên mình.';
       if (goCertBtn) goCertBtn.textContent = 'Xem mẫu chứng chỉ';
       if (goExamBtn) goExamBtn.classList.remove('hidden');
@@ -2816,7 +2860,7 @@
             }]
           );
         } else {
-          var reqPct = d.passPercent || (certConfigData && certConfigData.passPercent) || 70;
+          var reqPct = d.passPercent || (certConfigData && certConfigData.passPercent) || 80;
           showPopup(
             'Đã ghi nhận kết quả bài thi',
             'Điểm số: <strong class="text-lg text-[#0057B8]">' + d.correct + '/' + d.total + ' câu (' + d.percent + '%)</strong><br>' +

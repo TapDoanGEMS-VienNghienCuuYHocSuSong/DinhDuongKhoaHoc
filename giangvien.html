@@ -205,6 +205,50 @@
         </div>
       </div>
 
+      <!-- MUC 6: Cau hinh Mau Giay Chung Nhan (Google Slides) & Cap/Gui Hang Loat (>= 80%) -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-[#D4AF37]/70 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-100 pb-4">
+          <div>
+            <div class="text-xs font-extrabold uppercase text-[#9A6B16]">MỤC 6 (MỚI) • CHỨNG CHỈ &amp; THƯ CHÚC MỪNG VIỆN LIMES</div>
+            <h3 class="text-lg font-extrabold text-[#00338D]">Liên kết Google Slides Mẫu Giấy Chứng Nhận &amp; Cấp/Gửi Hàng Loạt</h3>
+            <p class="text-xs text-slate-600 mt-1">Dán trực tiếp link Google Slides mẫu Giấy Chứng Nhận chính thức của Viện — hệ thống sẽ lưu vào tab <strong>CauHinh_HeThong</strong> (khóa <code>CERT_SLIDE_URL</code>, <code>CERT_PASS_PERCENT</code>) để tự động cấp và gửi Giấy Chứng Nhận cho học viên thi đạt.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" id="batchIssueCertsBtn" class="btn-ocean-3d text-white text-xs font-extrabold px-5 py-2.5 rounded-full">
+              Tạo &amp; Gửi Chứng nhận hàng loạt
+            </button>
+          </div>
+        </div>
+
+        <form id="certConfigForm" class="bg-[#FFFDF6] border border-[#D4AF37]/50 rounded-2xl p-5 space-y-3.5">
+          <div>
+            <label for="cfgCertSlideUrl" class="block text-xs font-bold text-[#00338D] mb-1">Đường link Google Slides mẫu Giấy Chứng Nhận chính thức (<code>CERT_SLIDE_URL</code>)</label>
+            <input type="url" id="cfgCertSlideUrl" placeholder="https://docs.google.com/presentation/d/.../edit" class="w-full rounded-xl border border-sky-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-mono">
+            <p class="text-[11px] text-slate-500 mt-1">Lưu ý: Chia sẻ file Google Slides cho email Service Account của Cloud Run (quyền Người xem/Chỉnh sửa). Trong file đặt sẵn 4 biến: <strong>{{HoTen}}</strong>, <strong>{{NgayVaoSo}}</strong>, <strong>{{So}}</strong>, <strong>{{NgayTpHCM}}</strong>.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="cfgCertPassPct" class="block text-xs font-bold text-[#00338D] mb-1">Điểm tối thiểu nhận Chứng chỉ (%)</label>
+              <input type="number" id="cfgCertPassPct" min="1" max="100" value="80" class="w-full rounded-xl border border-sky-200 bg-white px-3.5 py-2 text-sm font-bold text-[#0057B8]">
+            </div>
+            <div>
+              <label for="cfgCertFolderId" class="block text-xs font-bold text-[#00338D] mb-1">ID Thư mục Drive lưu PDF (tùy chọn)</label>
+              <input type="text" id="cfgCertFolderId" placeholder="Để trống nếu không cần lưu PDF trên Drive" class="w-full rounded-xl border border-sky-200 bg-white px-3.5 py-2 text-xs">
+            </div>
+            <div class="flex items-end pb-1.5">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-[#00338D] cursor-pointer">
+                <input type="checkbox" id="cfgCertAutoEmail" checked class="w-4 h-4 accent-[#0057B8]">
+                <span>Tự động gửi Email khi học viên thi đạt</span>
+              </label>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="submit" id="saveCertCfgBtn" class="btn-ocean-3d text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-full">Lưu cấu hình vào CauHinh_HeThong</button>
+            <span id="certCfgStatusHint" class="text-xs font-semibold text-slate-600"></span>
+          </div>
+        </form>
+      </div>
+
       <!-- Reminder Letters for Busy Learners -->
       <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-[#D4AF37]/60">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -377,6 +421,14 @@ document.getElementById('gvLoginForm').addEventListener('submit', async function
       document.getElementById('statResources').textContent = (data.resources || []).length;
       document.getElementById('statAiKnowledge').textContent = data.aiKnowledgeCount || 0;
       var scEl = document.getElementById('statCertsIssued'); if (scEl) scEl.textContent = data.certIssuedCount || 0;
+      if (data.certConfig) {
+        var uEl = document.getElementById('cfgCertSlideUrl'); if (uEl) uEl.value = data.certConfig.slideUrl || '';
+        var pEl = document.getElementById('cfgCertPassPct'); if (pEl) pEl.value = data.certConfig.passPercent || 80;
+        var fEl = document.getElementById('cfgCertFolderId'); if (fEl) fEl.value = data.certConfig.outputFolderId || '';
+        var eEl = document.getElementById('cfgCertAutoEmail'); if (eEl) eEl.checked = data.certConfig.autoSendEmail !== false;
+        var hEl = document.getElementById('certCfgStatusHint');
+        if (hEl) hEl.textContent = data.certConfig.slideId ? ('Đang dùng mẫu Google Slides (ngưỡng ' + (data.certConfig.passPercent || 80) + '%)') : ('Đang dùng mẫu 16:9 tích hợp sẵn (ngưỡng ' + (data.certConfig.passPercent || 80) + '%)');
+      }
       document.getElementById('statVectorBadge').textContent = data.vectorConfigured ? ('Vector DB: ' + String(data.vectorProvider || '').toUpperCase()) : 'Đang dùng Google Sheet';
       document.getElementById('statBusy').textContent = data.busyCount || 0;
       var bl = data.busyLearners || [];
@@ -539,7 +591,7 @@ document.getElementById('checkCertTemplateBtn').addEventListener('click', async 
           '<div>• Tên file mẫu: <strong>' + (d.slideTitle || 'Đang dùng mẫu dự phòng') + '</strong></div>' +
           '<div>• Ảnh xem trước mẫu: <strong>' + (d.hasSlidePreview ? 'Đã sẵn sàng' : 'Chưa kết nối') + '</strong></div>' +
           '<div>• Ảnh nền sạch để điền tên: <strong>' + (d.hasCleanBg ? 'Đã tách tự động' : 'Đang dùng mẫu LIMES dựng sẵn') + '</strong></div>' +
-          '<div>• Số học viên đã cấp chứng nhận: <strong>' + (d.issuedCount || 0) + '</strong> (ngưỡng đạt: ' + (d.passPercent || 70) + '%)</div>' +
+          '<div>• Số học viên đã cấp chứng nhận: <strong>' + (d.issuedCount || 0) + '</strong> (ngưỡng đạt: ' + (d.passPercent || 80) + '%)</div>' +
         '</div>' +
       '</div>'
     );
@@ -565,6 +617,56 @@ document.getElementById('exportCertsCsvBtn').addEventListener('click', async fun
     }
   } catch (e) { showGvPopup('Lỗi kết nối', 'Không thể kết nối máy chủ lúc này.'); }
   finally { btn.disabled = false; btn.textContent = 'Tải sổ cấp Chứng nhận (.csv)'; }
+});
+
+document.getElementById('certConfigForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  if (!gvAuth) return;
+  var btn = document.getElementById('saveCertCfgBtn');
+  btn.disabled = true; btn.textContent = 'Đang lưu cấu hình...';
+  try {
+    var res = await fetch(window.GEMS_YEP_API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'saveCertConfig',
+        username: gvAuth.username,
+        password: gvAuth.password,
+        slideUrl: document.getElementById('cfgCertSlideUrl').value.trim(),
+        passPercent: Number(document.getElementById('cfgCertPassPct').value) || 80,
+        outputFolderId: document.getElementById('cfgCertFolderId').value.trim(),
+        autoSendEmail: document.getElementById('cfgCertAutoEmail').checked
+      })
+    });
+    var d = await res.json();
+    if (d.status === 'success') {
+      var hEl = document.getElementById('certCfgStatusHint');
+      if (hEl) hEl.textContent = 'Đã lưu vào CauHinh_HeThong (ngưỡng ' + (d.passPercent || 80) + '%)!';
+      showGvPopup('Đã lưu cấu hình mẫu Giấy Chứng Nhận!', d.message);
+    } else {
+      showGvPopup('Thông báo lỗi', d.message || 'Không thể lưu cấu hình lúc này.');
+    }
+  } catch (err) { showGvPopup('Lỗi kết nối', 'Không thể kết nối máy chủ.'); }
+  finally { btn.disabled = false; btn.textContent = 'Lưu cấu hình vào CauHinh_HeThong'; }
+});
+
+document.getElementById('batchIssueCertsBtn').addEventListener('click', async function() {
+  if (!gvAuth) return;
+  var btn = this; btn.disabled = true; btn.textContent = 'Đang rà soát & cấp Chứng nhận...';
+  try {
+    var res = await fetch(window.GEMS_YEP_API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'batchIssueCertificates', username: gvAuth.username, password: gvAuth.password })
+    });
+    var d = await res.json();
+    if (d.status === 'success') {
+      var scEl = document.getElementById('statCertsIssued');
+      if (scEl && typeof d.eligibleCount === 'number' && d.eligibleCount > 0) scEl.textContent = d.eligibleCount;
+      showGvPopup('Hoàn tất cấp & gửi Chứng nhận hàng loạt!', d.message);
+    } else {
+      showGvPopup('Thông báo', d.message || 'Không thể thực hiện lúc này.');
+    }
+  } catch (err) { showGvPopup('Lỗi kết nối', 'Không thể kết nối máy chủ.'); }
+  finally { btn.disabled = false; btn.textContent = 'Tạo & Gửi Chứng nhận hàng loạt'; }
 });
 
 document.getElementById('gvLogoutBtn').addEventListener('click', function() {
