@@ -194,12 +194,8 @@
       pointer-events: none;
     }
     .title-ocean-3d {
-      color: #0047AB;
-      text-shadow:
-        0 1px 0 #0082DA,
-        0 2px 0 #003580,
-        0 3px 0 #002255,
-        0 6px 14px rgba(0, 71, 171, 0.26);
+      color: #00338D;
+      text-shadow: none;
       letter-spacing: -0.01em;
     }
   </style>
@@ -274,7 +270,7 @@
           <div class="cert-banner-luxury-inner p-4 sm:p-5 lg:px-6 lg:py-5 grid grid-cols-1 lg:grid-cols-[224px_1fr_196px] items-center gap-4 sm:gap-5">
             <!-- Cot 1: Hinh anh mau Giay Chung Nhan 16:9 -->
             <div id="hubCertThumbWrap" class="w-full max-w-[260px] mx-auto lg:max-w-none rounded-xl overflow-hidden border-2 border-[#D4AF37] bg-white shadow-md cursor-pointer group relative z-10" title="Nhấn để xem phóng to mẫu Giấy Chứng Nhận của Viện">
-              <img id="hubCertThumbImg" src="./assets/mau_chung_nhan_ddkh_mau.jpg" alt="Mẫu Giấy Chứng Nhận Dinh Dưỡng Khoa Học - Viện Nghiên Cứu Y Học Sự Sống" class="w-full aspect-[16/9] object-cover group-hover:scale-[1.03] transition duration-300">
+              <img id="hubCertThumbImg" src="./assets/mau_chung_nhan_ddkh_mau.jpg?v=692" alt="Mẫu Giấy Chứng Nhận Dinh Dưỡng Khoa Học - Viện Nghiên Cứu Y Học Sự Sống" class="w-full aspect-[16/9] object-cover group-hover:scale-[1.03] transition duration-300">
               <canvas id="hubCertThumbCanvas" width="640" height="360" class="hidden w-full h-auto block"></canvas>
               <div class="absolute bottom-1.5 right-1.5 bg-[#00338D]/90 text-[#FFF3BD] text-[9px] font-extrabold px-2.5 py-0.5 rounded-full shadow tracking-wide">MẪU VIỆN LIMES</div>
             </div>
@@ -519,7 +515,7 @@
             </div>
 
             <div class="max-w-3xl mx-auto rounded-2xl overflow-hidden border-4 border-[#D4AF37] shadow-xl bg-white relative">
-              <img id="certTemplateFullImg" src="./assets/mau_chung_nhan_ddkh_mau.jpg" alt="Mẫu Giấy Chứng Nhận Dinh Dưỡng Khoa Học - Viện Nghiên Cứu Y Học Sự Sống" class="w-full aspect-[16/9] object-cover block">
+              <img id="certTemplateFullImg" src="./assets/mau_chung_nhan_ddkh_mau.jpg?v=692" alt="Mẫu Giấy Chứng Nhận Dinh Dưỡng Khoa Học - Viện Nghiên Cứu Y Học Sự Sống" class="w-full aspect-[16/9] object-cover block">
               <canvas id="certTemplateFullCanvas" width="1920" height="1080" class="hidden w-full h-auto block"></canvas>
               <div id="certSampleWatermark" class="absolute top-3 right-3 bg-[#00338D]/90 text-[#FFF3BD] text-[11px] font-extrabold px-3.5 py-1 rounded-full shadow">
                 MẪU THAM KHẢO CỦA VIỆN
@@ -2583,7 +2579,7 @@
     var bgImg = hasRemoteBg ? await loadImageSafe(cfg.bgImageUrl + '?v=' + Date.now(), true) : null;
     var usedLocalTemplate = false;
     if (!bgImg) {
-      bgImg = await loadImageSafe('./assets/mau_chung_nhan_ddkh_nen.jpg', false);
+      bgImg = await loadImageSafe('./assets/mau_chung_nhan_ddkh_nen.jpg?v=692', false);
       usedLocalTemplate = !!bgImg;
     }
     if (!bgImg) {
@@ -2683,11 +2679,11 @@
       signerName: cfg.signerName || 'Th.S - BS THÁI NHÂN SÂM'
     };
 
-    // Chi ve canvas du phong neu anh ./assets/mau_chung_nhan_ddkh_mau.jpg chua duoc tai len repo
-    loadImageSafe('./assets/mau_chung_nhan_ddkh_mau.jpg', false).then(function (localImg) {
+    // Chi ve canvas du phong neu anh ./assets/mau_chung_nhan_ddkh_mau.jpg?v=692 chua duoc tai len repo
+    loadImageSafe('./assets/mau_chung_nhan_ddkh_mau.jpg?v=692', false).then(function (localImg) {
       if (localImg) {
-        if (thumbImg && thumbCanvas) { thumbImg.src = './assets/mau_chung_nhan_ddkh_mau.jpg'; thumbImg.classList.remove('hidden'); thumbCanvas.classList.add('hidden'); }
-        if (fullImg && fullCanvas) { fullImg.src = './assets/mau_chung_nhan_ddkh_mau.jpg'; fullImg.classList.remove('hidden'); fullCanvas.classList.add('hidden'); }
+        if (thumbImg && thumbCanvas) { thumbImg.src = './assets/mau_chung_nhan_ddkh_mau.jpg?v=692'; thumbImg.classList.remove('hidden'); thumbCanvas.classList.add('hidden'); }
+        if (fullImg && fullCanvas) { fullImg.src = './assets/mau_chung_nhan_ddkh_mau.jpg?v=692'; fullImg.classList.remove('hidden'); fullCanvas.classList.add('hidden'); }
       } else {
         drawFallbackCertificateCanvas(thumbCanvas, sampleInfo, true);
         drawFallbackCertificateCanvas(fullCanvas, sampleInfo, true);
